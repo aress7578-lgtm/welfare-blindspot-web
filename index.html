@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복지 사각지대 발견·연결 · 기초연금 미발굴 의심 후보</title>
+<style>
+  /* 디자인 방향: 회색 바탕 위에 흰 카드, 짙은 청록 UI 강조색. 유형 색(파랑·주황·빨강·보라)은 의미 색으로만 사용.
+     글자 크기 체계 12/13/14/16/20/26/34 만 사용. 레이아웃: 상단 고정 목차 → 요약 → 핵심 그림 → 지도 탐색 → 목록 → 추가 그림 → 모델 → 한계 */
+  :root{
+    --bg:#F2F4F7; --surface:#FFFFFF; --ink:#16202A; --muted:#5B6672; --line:#DCE1E7; --accent:#0B6E6E; --accent-soft:#E3F1F0;
+    --tA:#4C78A8; --tB:#F0A04B; --tAB:#B2182B; --tHold:#9E7BB5; --tNone:#B9B2A4;
+    --warn-bg:#FFF4E5; --warn-line:#F2D2A0; --warn-ink:#6B4300;
+    --fs-xs:12px; --fs-sm:13px; --fs-base:14px; --fs-md:16px; --fs-lg:20px; --fs-xl:26px; --fs-2xl:34px;
+    --font:"Pretendard","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+    --radius:12px; --gap:24px;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs-base);line-height:1.6;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word}
+  a{color:var(--accent)}
+  h1,h2,h3,h4{text-wrap:balance;line-height:1.3;margin:0;font-weight:700;letter-spacing:-.01em}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* 상단 목차 */
+  .nav{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
+  .nav .in{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;gap:4px;align-items:center;overflow-x:auto}
+  .nav b{font-size:var(--fs-sm);margin-right:12px;white-space:nowrap}
+  .nav a{font-size:var(--fs-sm);color:var(--muted);text-decoration:none;padding:12px 10px;white-space:nowrap;border-bottom:2px solid transparent}
+  .nav a:hover{color:var(--ink);border-bottom-color:var(--accent)}
+  section,.grid,.fold{scroll-margin-top:56px}
+
+  /* 머리말 */
+  header{padding:40px 0 8px}
+  .kicker{font-size:var(--fs-sm);font-weight:600;color:var(--accent)}
+  h1{font-size:var(--fs-2xl);margin:8px 0 12px}
+  .summary{font-size:var(--fs-md);max-width:68ch;margin:0;color:var(--ink)}
+  .notice{display:inline-block;margin:16px 0 0;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);padding:8px 12px;border-radius:8px;font-size:var(--fs-sm);max-width:80ch}
+
+  /* 구역 */
+  section{margin:48px 0 0}
+  section>h2{font-size:var(--fs-xl);margin-bottom:8px}
+  section>p.lead{color:var(--muted);margin:0 0 16px;max-width:72ch;font-size:var(--fs-base)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h2{font-size:var(--fs-lg);margin:0 0 4px}
+  .card .sub{font-size:var(--fs-sm);color:var(--muted);margin:0 0 16px;max-width:76ch}
+  .card h2+.ml,.card .ml{font-size:var(--fs-base)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:var(--gap);align-items:start;margin-top:48px}
+  .hint{font-size:var(--fs-xs);color:var(--muted)}
+  .ml{font-weight:700;margin:0 0 8px}
+  .note{font-size:var(--fs-xs);color:var(--muted);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+  .empty{color:var(--muted);font-size:var(--fs-base);padding:32px 0;text-align:center}
+
+  /* 요약 타일 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0 16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;border-top:3px solid var(--accent)}
+  .stat b{display:block;font-size:28px;line-height:1.15;letter-spacing:-.02em}
+  .stat span{display:block;font-size:var(--fs-base);margin-top:4px}
+  .stat small{display:block;font-size:var(--fs-xs);color:var(--muted);margin-top:2px}
+
+  /* 탭·버튼·입력 */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:var(--fs-sm);cursor:pointer}
+  .tab:hover{border-color:var(--accent)}
+  .tab[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tab.aux{border-style:dashed}
+  .search{display:flex;gap:8px;margin-bottom:16px}
+  .search input{flex:1;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;font-size:var(--fs-base);background:var(--surface)}
+  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:var(--fs-base)}
+  .controls label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+
+  /* 지도 */
+  .mapbox{position:relative}
+  svg#map{width:100%;height:auto;max-height:720px;display:block}
+  svg#map path{stroke:#fff;stroke-width:.6;cursor:pointer;transition:opacity .15s}
+  svg#map path:hover{stroke:var(--ink);stroke-width:1.4}
+  svg#map path.sel{stroke:var(--ink);stroke-width:2.2}
+  .mp{width:100%;height:auto;max-height:560px;display:block}
+  .mp path{stroke:#fff;stroke-width:.5;cursor:pointer}
+  .mp path.tA{stroke:#2F5D8C !important;stroke-width:1.9 !important}
+  .mp path.tB{stroke:#C77100 !important;stroke-width:1.9 !important}
+  .mp path.tAB{stroke:#7A0F1E !important;stroke-width:2.2 !important}
+  .mp path.sel{stroke:var(--ink) !important;stroke-width:2.8 !important}
+  .legend{display:flex;align-items:center;gap:8px 16px;font-size:var(--fs-xs);color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .bar{height:10px;width:200px;border-radius:5px}
+  .sw{display:inline-flex;align-items:center;gap:6px}
+  .sw i{width:12px;height:12px;border-radius:3px;display:inline-block}
+  #tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:8px 10px;border-radius:8px;font-size:var(--fs-xs);z-index:40;opacity:0;transition:opacity .1s;max-width:260px;line-height:1.5}
+
+  /* 배지 */
+  .badge{display:inline-block;font-size:var(--fs-xs);border-radius:999px;padding:2px 8px;margin:0 4px 4px 0;font-weight:600;line-height:1.5}
+  .b-AB{background:var(--tAB);color:#fff}.b-A{background:#DCE8F4;color:#1F4B6B}.b-B{background:#FCE6C8;color:#7A4A00}
+  .b-hold{background:#E9DEF1;color:#4A2C66}.b-chg{background:#F8EDC4;color:#6B5200}
+  .b-ok{background:#D9EEDF;color:#1D5B34}.b-dep{background:#ECEAE4;color:#5B6672}
+  .b-small{background:#E5E7EB;color:#3F4650}.b-none{background:#ECEAE4;color:#5B6672}
+
+  /* 상세 패널 */
+  .detail h3{font-size:24px;letter-spacing:-.02em}
+  .detail .sido{color:var(--muted);font-size:var(--fs-sm)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+  .kv div{background:var(--bg);border-radius:8px;padding:8px 12px}
+  .kv span{display:block;font-size:var(--fs-xs);color:var(--muted)}
+  .kv b{font-size:18px;letter-spacing:-.01em}
+  .gapbox{margin:8px 0}
+  .svc-item{border-top:1px solid var(--line);padding:8px 0;font-size:var(--fs-sm)}
+  .svc-item b{display:block;font-size:var(--fs-base)}
+  .svc-item small{color:var(--muted);font-size:var(--fs-xs)}
+
+  /* 표 */
+  table{border-collapse:collapse;width:100%;font-size:var(--fs-base)}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child,th.l,td.l{text-align:left}
+  th{font-size:var(--fs-xs);color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--surface)}
+  tbody tr{cursor:pointer}
+  tbody tr.nohover{cursor:default}
+  tbody tr:hover{background:var(--accent-soft)}
+  tbody tr.nohover:hover{background:inherit}
+  tr.main td{background:#FFF1D6;font-weight:600}
+  .tablewrap{max-height:520px;overflow:auto;border-radius:8px}
+
+  /* 계수 막대·흐름 카드 */
+  .cbar{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);margin:8px 0}
+  .cbar .lab{width:150px}
+  .cbar .track{flex:1;height:14px;position:relative;background:var(--bg);border-radius:7px}
+  .cbar .fill{position:absolute;top:0;height:100%;border-radius:7px}
+  .cbar .zero{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)}
+  .cbar .val{width:70px;text-align:right}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 16px}
+  .flow div{border-radius:8px;padding:12px 16px;font-size:var(--fs-sm);background:var(--surface);border:1px solid var(--line)}
+  .flow b{display:block;font-size:var(--fs-lg);letter-spacing:-.02em}
+  .rep{font-size:var(--fs-sm);margin:8px 0;padding-left:12px;border-left:3px solid var(--line)}
+  .boxgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap)}
+  ul.limits{padding-left:20px;margin:0;max-width:80ch}
+  ul.limits li{margin:8px 0}
+
+  /* 접이식 표 */
+  .fold{margin:48px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0 20px}
+  .fold>summary{cursor:pointer;padding:16px 0;font-size:var(--fs-lg);font-weight:700;list-style:none}
+  .fold>summary::before{content:"+";display:inline-block;width:20px;color:var(--accent)}
+  .fold[open]>summary::before{content:"\2212"}
+  .fold section{margin:24px 0}
+  .fold section>h2{font-size:var(--fs-lg)}
+
+  /* SVG 그림은 화면 너비에 맞춰 늘어나되 글자 크기가 바뀌지 않도록 viewBox 너비를 카드 너비에 맞춤 */
+  svg{max-width:100%}
+  #flowsvg svg,#scatter svg,#slope svg,#trendCard svg,#maebar svg,.boxgrid svg,#svStackA svg,#svStackB svg,#sensA svg,#sensL svg,#sensC svg,#sdKind svg,#sdPop svg,#meanPop svg,#detail svg{width:100%;height:auto;display:block}
+  svg text{font-family:var(--font)}
+
+  footer{padding:24px 0 56px;color:var(--muted);font-size:var(--fs-xs);border-top:1px solid var(--line);margin-top:48px;max-width:100ch}
+  @media (max-width:980px){.grid,.two,.boxgrid{grid-template-columns:1fr}.stats,.flow{grid-template-columns:repeat(2,1fr)}h1{font-size:28px}}
+  @media (max-width:560px){.wrap{padding:0 16px}.stats,.flow{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="구역 이동"><div class="in"><b>기초연금 미발굴 의심 후보</b>
+  <a href="#summary">요약</a><a href="#core">핵심 그림</a><a href="#explore">지도 탐색</a><a href="#types">유형별 목록</a><a href="#extra">추가 그림</a><a href="#model">모델</a><a href="#tables">표</a><a href="#limits">한계</a></div></nav>
+<div class="wrap">
+<header>
+  <div class="kicker">복지 사각지대 발견·연결 · 기초연금 분석</div>
+  <h1>기초연금 미발굴 의심 후보 두 유형</h1>
+  <p class="summary">기대보다 수급률이 낮은 <b>도시 지역(유형 A)</b>과 5년간 수급률이 내려간 <b>농어촌 지역(유형 B)</b>은 서로 다른 곳입니다. 두 유형을 각각 현장 확인 우선순위 후보로 제시합니다.</p>
+  <div class="notice">확정이 아닌 후보입니다. 유형 구분은 우선순위를 정하는 규칙이며 미발굴의 증거가 아닙니다. 지역 단위 통계라 개인의 미수급을 뜻하지 않습니다.</div>
+</header>
+
+<section id="summary" style="margin-top:0">
+<div class="stats" id="stats"></div>
+<div class="card"><h2 id="flowtitle"></h2><p class="sub">229개 시군구에서 수준 축(M1 격차를 도농구분 표준편차로 나눈 z의 상위)과 변화 축(5년 하락 또는 패널 잔차 하락)을 각각 뽑고, 겹치는 곳과 소득이 상대적으로 오른 곳을 나눠 유형으로 분류합니다. 변화 축은 표준화하지 않습니다(소규모 지역의 하락은 분산이 아니라 평균 차이, 즉 실제 현상).</p><div id="flowsvg"></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+</section>
+
+<section id="core">
+  <h2>핵심 그림</h2>
+  <div class="card"><h2>수준 격차는 도시에, 하락 추세는 농어촌에 나타난다</h2>
+    <p class="sub">왼쪽은 M1 격차 z(실제가 기대보다 낮은 정도), 오른쪽은 5년 상대 변화(전국 대비 하락 정도)입니다. 두 지도 모두 붉을수록 신호가 큽니다. 테두리는 유형(파랑 A, 주황 B, 진한 빨강 A+B)입니다.</p>
+    <div class="two"><div><div class="ml">수준 지도: M1 격차 z</div><div id="mapL"></div><div class="legend" id="legL"></div><div class="legend" id="legL2"></div></div>
+    <div><div class="ml">변화 지도: 5년 상대 변화</div><div id="mapC"></div><div class="legend" id="legC"></div><div class="legend" id="legC2"></div></div></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+  <div class="two" style="margin-top:22px">
+    <div class="card"><h2>두 신호는 서로 독립이며 도시와 농촌에서 다르게 나타난다</h2>
+      <p class="sub">같은 유형 지역 안에서는 겹침이 우연 수준입니다(기대 13.3, 실제 12, 표준화 B 민감도 기준). 점을 누르면 지도와 상세 패널이 바뀝니다.</p>
+      <div class="tabs" id="scToggle"></div><div id="scatter"></div><div class="legend" id="sclegend"></div><div class="hint" id="scnote" style="margin-top:6px"></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+    <div class="card"><h2 id="trendTitle"></h2><p class="sub">2020~2025년 12월 수급률. 선택한 지역(굵은 선), 전국, 권역 평균, 같은 65세 이상 인구 구간 평균(점선)을 함께 봅니다.</p><div id="trendCard"></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+  </div>
+  <div class="card" style="margin-top:22px"><h2>재산 요인(건강보험료)을 보정하면 과천·서초·강남은 내려가고 송파·광진·동작은 남는다</h2>
+    <p class="sub">실거래 ㎡당 중위가 상위 15개 지역의 격차 순위: 기존 모델(M0)에서 자격 요인 보강 모델(M1)로. 빨강은 30위 넘게 내려간 지역, 파랑은 보정 후에도 20위 안에 남은 지역입니다.</p>
+    <div class="two"><div id="slope"></div><div><div class="ml">모델별 공간 CV MAE(%p, 낮을수록 좋음)</div><div id="maebar"></div>
+      <p class="hint" style="margin-top:10px">개선의 대부분은 건강보험료에서 옵니다(건보만 넣은 모델 2.70 ≈ M1 2.82, 실거래만은 3.77로 거의 그대로).</p></div></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+</section>
+
+<div class="grid" id="explore">
+  <div class="card">
+    <h2>지도 탐색</h2>
+    <p class="sub">레이어를 고르고 지역을 누르면 오른쪽에 상세 정보와 수급률 추이가 나옵니다.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="mapbox"><svg id="map" role="img" aria-label="시군구별 기초연금 유형 지도"></svg></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="card detail" id="detail"></div>
+</div>
+
+<section id="types">
+  <h2>유형별 현장 확인 우선순위 후보</h2>
+  <p class="lead">수준 축은 M1 모델(자격 요인 보강) 격차를 도농구분 표준편차로 나눈 z의 상위 45곳, 변화 축은 5년 하락(상대 변화 하위 25%) 또는 패널 잔차 하락(같은 종류 신호라 하나로 취급)입니다. 소득이 상대적으로 오른 지역의 하락은 자격 변화일 수 있어 해석 보류로 따로 둡니다.</p>
+  <div class="flow" id="flow"></div>
+  <div class="controls" id="scopes"></div>
+  <div class="card" style="padding:8px 14px"><div class="tablewrap"><table id="tbl"></table></div></div>
+</section>
+
+<section>
+  <h2>유형별 특성 비교</h2>
+  <p class="lead">유형 A는 수급률이 낮고 보험료·실거래가가 높은 도시 지역, 유형 B는 수급률이 높고 독거노인·75세 이상 비율이 높은 농촌 지역입니다. 오른쪽 p값은 해당 없음과의 차이(Mann-Whitney)입니다.</p>
+  <div class="two">
+    <div class="card" style="padding:8px 14px"><div class="tablewrap" id="char"></div></div>
+    <div class="card"><h2>유형별 대표 지역</h2><p class="sub">A는 격차가 큰 순(강건 우선), B는 5년 상대 변화가 가장 낮은 순, A+B는 격차 순.</p><div id="rep"></div></div>
+  </div>
+</section>
+
+<section id="extra">
+  <h2>추가 그림</h2>
+  <div class="card"><h2>농촌형 지역은 방문 신청 비중이 높고 도시형 지역은 저소득·장애인 대상 서비스가 많다</h2>
+    <p class="sub">유형별 지자체 서비스(시군구 단위 등록 목록)의 신청방법과 대상 구성입니다. 지역별 비중의 평균이며 한 서비스는 하나의 범주에만 넣었습니다. 온라인 신청 차이는 뚜렷하지 않습니다(A 14.8%, B 11.4%, p 0.17). 서비스의 질·이용 가능성은 확인되지 않았습니다.</p>
+    <div class="two"><div><div class="ml">신청방법</div><div id="svStackA"></div></div><div><div class="ml">대상</div><div id="svStackB"></div></div></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+  <div class="card" style="margin-top:22px"><h2>도시형은 수급률이 낮고 보험료가 높으며, 농촌형은 독거노인·75세 이상 비율이 높다</h2>
+    <p class="sub">상자는 사분위, 굵은 선은 중앙값, 점은 개별 지역입니다(점을 누르면 지도와 상세 패널이 바뀝니다). 해석 보류 11곳은 제외했습니다.</p>
+    <div class="boxgrid" id="boxes"></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+  <div class="card" style="margin-top:22px"><h2>표준화 방식에 따라 겹침은 달라지지만, 수준 후보의 구 쏠림은 줄고 변화 신호의 군 쏠림은 평균 차이에서 온다</h2>
+    <p class="sub">주 결과는 수준 축만 표준화한 혼합(★)이고 나머지는 민감도입니다. 변화 축은 구간 내 선정으로 지우지 않습니다(소규모 지역의 하락은 분산이 아니라 평균 차이, 즉 실제 현상).</p>
+    <div class="ml">두 축의 기대 겹침과 실제 겹침</div><div id="sensA"></div>
+    <div class="two" style="margin-top:16px"><div><div class="ml">수준 후보의 구·시·군 구성(선정 방식별)</div><div id="sensL"></div></div><div><div class="ml">변화 신호의 구·시·군 구성(선정 방식별)</div><div id="sensC"></div></div></div>
+    <div class="two" style="margin-top:16px"><div><div class="ml">M1 격차의 표준편차(도농구분별, %p)</div><div id="sdKind"></div><div class="hint">구 지역의 오차가 가장 커서 수준 축에서 표준화합니다.</div></div>
+      <div><div class="ml">5년 상대 변화의 표준편차(65세 이상 인구 4분위별, %p)</div><div id="sdPop"></div><div class="ml" style="margin-top:12px">5년 상대 변화의 평균(절댓값, %p)</div><div id="meanPop"></div><div class="hint" id="meanNote"></div><div class="hint">분산 차이는 작고 평균 차이가 큽니다. 그래서 변화 축은 표준화하지 않습니다.</div></div></div><div class="note">현장 확인 우선순위 후보이며 미발굴의 증거가 아닙니다.</div></div>
+</section>
+
+<section id="model">
+  <h2>모델 요약</h2>
+  <p class="lead">기초연금 수급률(로짓)을 자격 요인(실거래 ㎡당 중위가, 평균근로소득, 지역가입자 평균 건강보험료, 보험료 9~10분위 비중)과 통제(고용률, 권역, 도농)로 예측하고, 시도를 통째로 빼고 맞힌 기대값과 실제의 차이를 봅니다. 접근 요인은 접근 장벽에서 생긴 격차까지 설명해 찾으려는 신호를 지우므로 기대 모델에 넣지 않고 격차를 설명하는 2단계에서만 사용합니다.</p>
+  <div class="two">
+    <div class="card"><h2>모델 비교 (시도 GroupKFold, 220곳)</h2><p class="sub">M1이 주 분석, M0·M2는 민감도입니다.</p><div id="perf"></div></div>
+    <div class="card"><h2>M1 변수의 영향(표준화 계수, 라쏘)</h2><p class="sub">로짓 척도, 설명용. 오른쪽이면 수급률을 높이는 방향.</p><div id="coef"></div></div>
+  </div>
+  <div class="two" style="margin-top:22px">
+    <div class="card"><h2>수준 축과 변화 축은 겹치는가</h2><p class="sub">두 축이 독립이라면 기대되는 겹침과 실제 겹침(초기하 검정).</p><div id="hyper"></div></div>
+    <div class="card"><h2>M1 격차를 설명하는 접근 요인</h2><p class="sub">M1 격차(기대−실제)를 접근 요인으로 회귀(표준화, 강건 표준오차). 설명용이며 인과가 아닙니다.</p><div id="acc"></div></div>
+  </div>
+</section>
+
+<details class="fold" id="tables"><summary>표로 보기: 서비스 분포 · 이분산 점검</summary>
+<section>
+  <h2>유형별 지자체 복지서비스 분포</h2>
+  <p class="lead">후보 지역의 시군구 단위 등록 서비스 목록(신청방법·생애주기·가구상황 필드)만 쓴 비교입니다. 서비스의 질·이용 가능성은 확인되지 않았고 구조화 샘플이 50건뿐이라 목록 필드로 가능한 범위만 봅니다.</p>
+  <div class="two"><div class="card" id="svtab"></div><div class="card"><h2>유형 A와 B의 차이(지역별 비중 비교)</h2><p class="sub">지역별 비중의 중앙값과 Mann-Whitney p값.</p><div id="svtest"></div></div></div>
+</section>
+<section>
+  <h2>이분산 점검: 표준화 전후 비교</h2>
+  <p class="lead">구 지역은 모델 오차가 크고(수준 축), 작은 군 지역은 5년 변화가 크게 흔들릴 수(변화 축) 있어 쏠림이 생기는지 확인했습니다. 주 결과는 수준 축만 표준화한 혼합(음영 행)이고 나머지는 민감도입니다. 변화 축은 구간 내 선정으로 지우지 않습니다(소규모 지역의 하락은 평균 차이, 즉 실제 현상).</p>
+  <div class="two">
+    <div class="card"><h2>수준 축: 도농구분별 오차 크기</h2><div id="vtab"></div><h2 style="margin-top:16px">수준 후보 선정 방식별</h2><div id="lvl"></div></div>
+    <div class="card"><h2>변화 축: 65세 이상 인구 규모별</h2><div id="ctab"></div><h2 style="margin-top:16px">변화 신호 선정 방식별</h2><div id="chgt"></div></div>
+  </div>
+  <div class="card" style="margin-top:22px"><h2>두 축 모두 표준화한 뒤 겹침</h2><div id="std"></div></div>
+</section>
+</details>
+
+<section id="limits">
+  <h2>이 결과를 읽을 때의 한계</h2>
+  <div class="card"><ul class="limits">
+    <li><b>유형 구분은 우선순위 규칙</b>이며 미발굴의 증거가 아닙니다. 두 신호는 서로 독립이며 도시와 농촌에서 다르게 나타납니다. 같은 유형 지역 안에서는 겹침이 우연 수준입니다(기대 13.3, 실제 12, 표준화 B 민감도 기준).</li>
+    <li><b>유형 A(도시형)</b> — 전세보증금·금융재산이 반영되지 않았고, 구 지역은 모델 오차가 커서(M1 격차 표준편차 구 5.3, 시 3.1, 군 2.3%p) 후보가 구 지역에 쏠릴 수 있습니다.</li>
+    <li><b>유형 B(농촌형)</b> — 신규 노인 세대의 국민연금 수급이 늘면서 소득인정액이 올라 자격이 바뀌었을 가능성(시군구 자료 없음)이 있고, 소규모 군 지역은 5년 변화가 크게 흔들립니다.</li>
+    <li><b>개선은 건강보험료 덕분</b> — 설명력 향상의 대부분이 건강보험료이고 실거래 가격만으로는 거의 개선되지 않았습니다. 군 지역은 아파트 거래가 적어 실거래 신뢰도가 낮은 곳이 많습니다.</li>
+    <li><b>근로소득</b>은 급여소득자 평균이고 명목 금액이며 1년 시차(t년 12월에 t년판)를 둡니다. 재산(실거래·건강보험료)은 단면이라 패널에 넣지 못했습니다.</li>
+    <li>세종특별자치시와 실거래 표본이 부족한 8곳은 M1 분석에서 제외했습니다(변화 신호만 표시). 서비스 목록은 종료 여부·이용 가능성을 확인하지 않았습니다.</li>
+  </ul></div>
+</section>
+<footer>
+  자료: 복지통계(기초연금·기초생활·장애인연금), 행정안전부 주민등록 인구, KOSIS e-지방지표·지역별고용조사·지역별의료이용통계(국민건강보험공단)·노인장기요양보험통계,
+  국토교통부 아파트 실거래, 국세통계연보 4-2-15, 행정안전부 재정자립도, 한국사회보장정보원 복지서비스 API. 행정경계: vuski/admdongkor (MIT), 원자료 통계청·행정안전부.
+  모든 값은 시군구 단위 집계이며 개인 정보가 없습니다.
+</footer>
+</div>
+<div id="tip"></div>
+<script src="data.js"></script>
+<script>
+const D = window.DATA, R = D.regions;
+const byId = Object.fromEntries(R.map(r => [r.id, r]));
+const f1 = v => v==null ? '-' : v.toFixed(1), f2 = v => v==null ? '-' : v.toFixed(2);
+const sign = v => v==null ? '-' : (v>0?'+':'') + v.toFixed(1);
+const NS = 'http://www.w3.org/2000/svg';
+const short = s => s.replace(/특별자치도|특별자치시|특별시|광역시/,'');
+const pf = p => p==null||isNaN(p) ? '-' : (p<0.001?'<0.001':p.toFixed(3));
+
+// ---------- 유형 정의
+const TYPES = {
+  AB:{label:'유형 A+B (둘 다)', color:'#B2182B', desc:'수준 격차이면서 하락 추세(대표 사례)'},
+  A:{label:'유형 A 도시형 (수준 격차)', color:'#4C78A8', desc:'M1 격차 z 상위(수준 후보)이고 변화 신호 없음'},
+  B:{label:'유형 B 농촌형 (하락 추세)', color:'#F0A04B', desc:'변화 신호 있고 수준 후보 아님, 소득 상승 동반 제외'},
+  hold:{label:'해석 보류 (소득 상승 동반)', color:'#9E7BB5', desc:'변화 신호가 있으나 소득이 상대적으로 올라 자격 변화 가능성'},
+  none:{label:'해당 없음', color:'#E6E0D3', desc:''}
+};
+
+// ---------- 색
+const lerp = (a,b,t) => a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+const hex = c => 'rgb('+c.join(',')+')';
+const BLUE=[53,104,156], MID=[243,239,232], RED=[200,68,47], T0=[232,243,239], T1=[24,92,86];
+function divColor(v, lim){ if(v==null) return '#CFCBC0'; const t=Math.max(-1,Math.min(1,v/lim)); return hex(t>=0?lerp(MID,RED,t):lerp(MID,BLUE,-t)); }
+function seqColor(v, lo, hi){ if(v==null) return '#CFCBC0'; const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo))); return hex(lerp(T0,T1,t)); }
+
+const LAYERS = [
+  {id:'tier', label:'유형', get:r=>r.tier, kind:'tier'},
+  {id:'gap', label:'M1 격차(기대−실제)', get:r=>r.ok?r.gap:null, kind:'div', lim:14, unit:'%p'},
+  {id:'chg', label:'5년 상대 변화(수급률)', get:r=>r.rel5==null?null:-r.rel5, kind:'div', lim:5, unit:'%p', note:'붉을수록 전국 대비 더 하락'},
+  {id:'cand', label:'수준 후보(강건/모델 의존)', get:r=>r.ok?(r.cand?(r.robust?2:1):0):null, kind:'cand'},
+  {id:'actual', label:'실제 수급률', get:r=>r.actual, kind:'seq', lo:25, hi:80, unit:'%'},
+  {id:'exp', label:'기대 수급률(M1)', get:r=>r.ok?r.exp:null, kind:'seq', lo:25, hi:80, unit:'%'},
+  {id:'dis', label:'장애인연금 격차(보조, 기존 모델)', get:r=>r.dis?r.dis.gap:null, kind:'div', lim:14, unit:'%p', aux:true},
+  {id:'bas', label:'기초생활 격차(보조, 기존 모델)', get:r=>r.bas?r.bas.gap:null, kind:'div', lim:3, unit:'%p', aux:true},
+];
+let layer = LAYERS[0], selected = null;
+
+function colorOf(r){
+  const v = layer.get(r);
+  if(layer.kind==='tier') return TYPES[v].color;
+  if(layer.kind==='div') return divColor(v, layer.lim);
+  if(layer.kind==='seq') return seqColor(v, layer.lo, layer.hi);
+  if(v==null) return '#CFCBC0';
+  return v===2?'#C8442F':v===1?'#EBA394':'#E6E0D3';
+}
+
+// ---------- 통계 카드
+const TC = D.tiers;
+document.getElementById('stats').innerHTML = [
+  [D.n,'M1 분석 시군구','세종·실거래 표본 부족 8곳 제외'],
+  [D.n_cand,'수준 후보(M1 격차 z 상위)','강건 '+D.n_robust+' · 모델 의존 '+(D.n_cand-D.n_robust)+' (수도권 '+(D.n_cand-D.n_cand_nm)+')'],
+  [(TC.A||0)+' / '+(TC.B||0)+' / '+(TC.AB||0),'유형 A / B / A+B','해석 보류 '+(TC.hold||0)+'곳은 별도'],
+  [D.mae.toFixed(2)+'%p','공간 교차검증 오차(MAE)','격차가 이보다 커야 수준 후보'],
+].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span><small>${s[2]}</small></div>`).join('');
+
+// ---------- 지도
+const svg = document.getElementById('map');
+svg.setAttribute('viewBox', `0 0 ${D.width} ${D.height}`);
+const paths = {};
+R.forEach(r=>{
+  const p = document.createElementNS(NS,'path');
+  p.setAttribute('d', r.d); p.dataset.id = r.id; p.setAttribute('fill-rule','evenodd');
+  p.addEventListener('mousemove', e=>showTip(e,r));
+  p.addEventListener('mouseleave', ()=>tip.style.opacity=0);
+  p.addEventListener('click', ()=>select(r.id));
+  svg.appendChild(p); paths[r.id]=p;
+});
+const tip = document.getElementById('tip');
+function showTip(e,r){
+  const v = layer.get(r);
+  let val;
+  if(layer.kind==='tier') val = TYPES[v].label;
+  else if(v==null) val = '분석 제외';
+  else if(layer.kind==='cand') val = v===2?'수준 후보(강건)':v===1?'수준 후보(모델 의존)':'후보 아님';
+  else val = (layer.kind==='div'?sign(v):f1(v))+layer.unit;
+  tip.innerHTML = `<b>${short(r.sido)} ${r.name}</b><br>${layer.label}: ${val}`;
+  tip.style.left = Math.min(e.clientX+14, innerWidth-280)+'px'; tip.style.top = (e.clientY+14)+'px'; tip.style.opacity=1;
+}
+function paint(){
+  R.forEach(r=>paths[r.id].setAttribute('fill', colorOf(r)));
+  const lg = document.getElementById('legend');
+  if(layer.kind==='tier'){
+    lg.innerHTML = Object.entries(TYPES).map(([k,t])=>`<span class="sw"><i style="background:${t.color}"></i>${t.label} (${TC[k]||0})</span>`).join('');
+  } else if(layer.kind==='div'){
+    lg.innerHTML = `<span>${layer.note?'덜 하락':'실제가 더 높음'}</span><span class="bar" style="background:linear-gradient(90deg,${hex(BLUE)},${hex(MID)},${hex(RED)})"></span><span>${layer.note?'더 하락':'실제가 더 낮음(의심)'}</span><span class="sw"><i style="background:#CFCBC0"></i>분석 제외</span>`;
+  } else if(layer.kind==='seq'){
+    lg.innerHTML = `<span>${layer.lo}%</span><span class="bar" style="background:linear-gradient(90deg,${hex(T0)},${hex(T1)})"></span><span>${layer.hi}%</span>`;
+  } else {
+    lg.innerHTML = `<span class="sw"><i style="background:#C8442F"></i>수준 후보(세 모델 모두: 강건)</span><span class="sw"><i style="background:#EBA394"></i>수준 후보(모델 의존)</span><span class="sw"><i style="background:#E6E0D3"></i>후보 아님</span><span class="sw"><i style="background:#CFCBC0"></i>분석 제외</span>`;
+  }
+}
+const tabs = document.getElementById('tabs');
+LAYERS.forEach(l=>{
+  const b = document.createElement('button'); b.className='tab'+(l.aux?' aux':''); b.textContent=l.label;
+  b.setAttribute('aria-pressed', l===layer); b.onclick=()=>{layer=l; [...tabs.children].forEach(c=>c.setAttribute('aria-pressed', c===b)); paint(); renderDetail();};
+  tabs.appendChild(b);
+});
+
+// ---------- 상세 패널
+function gapChart(r){
+  const lo=-8, hi=24, W=450, x=v=>8+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-16);
+  const mae=D.mae;
+  return `<svg viewBox="0 0 ${W} 74" aria-label="격차와 90% 구간">
+    <line x1="8" x2="${W-8}" y1="30" y2="30" stroke="#D9D1BF" stroke-width="2"/>
+    <line x1="${x(0)}" x2="${x(0)}" y1="14" y2="46" stroke="#8A8473"/><text x="${x(0)}" y="60" font-size="12" text-anchor="middle" fill="#6F6A60">0</text>
+    <line x1="${x(mae)}" x2="${x(mae)}" y1="18" y2="42" stroke="#C8442F" stroke-dasharray="3 3"/><text x="${x(mae)}" y="60" font-size="12" text-anchor="middle" fill="#C8442F">MAE ${mae}</text>
+    <rect x="${x(r.lo)}" y="24" width="${Math.max(2,x(r.hi)-x(r.lo))}" height="12" rx="6" fill="${r.cand?'#E9B3A7':'#CFC8B8'}"/>
+    <circle cx="${x(r.gap)}" cy="30" r="6" fill="${r.cand?'#C8442F':'#6F6A60'}" stroke="#fff" stroke-width="2"/>
+    <text x="${x(r.gap)}" y="14" font-size="12" font-weight="700" text-anchor="middle" fill="#22201C">${sign(r.gap)}%p</text>
+  </svg>`;
+}
+const trustText = r => r.tradeShort ? '표본 부족' : (r.tradeLow ? '낮음' : '보통 이상');
+function renderDetail(){
+  const el = document.getElementById('detail');
+  const r = selected ? byId[selected] : null;
+  const search = `<div class="search"><input id="q" list="names" placeholder="시군구 검색 (예: 순창군)" autocomplete="off"><datalist id="names">${R.map(x=>`<option value="${x.name}">${x.sido}</option>`).join('')}</datalist></div>`;
+  if(!r){ el.innerHTML = search + `<div class="empty">지도에서 지역을 누르거나 검색해 보세요.<br>색은 유형을 나타냅니다. 모두 현장 확인 우선순위 후보입니다.</div>`; bindSearch(); return; }
+  let badges = `<span class="badge b-${r.tier}">${TYPES[r.tier].label}</span>`;
+  if(r.cand) badges += `<span class="badge ${r.robust?'b-ok':'b-dep'}">수준 ${r.robust?'강건':'모델 의존'}</span>`;
+  if(r.b5) badges += '<span class="badge b-chg">5년 하락</span>';
+  if(r.pr) badges += '<span class="badge b-chg">패널 잔차 하락</span>';
+  if(r.up) badges += '<span class="badge b-hold">소득 상승 동반</span>';
+  if(r.small) badges += '<span class="badge b-small">소규모 지역</span>';
+  if(!r.ok) badges += '<span class="badge b-none">M1 분석 제외(세종·실거래 표본 부족)</span>';
+  let body = '';
+  if(r.ok){
+    body += `<div class="gapbox">${gapChart(r)}<div class="hint">점: 격차(기대−실제), 막대: 90% 구간. 수준 후보는 격차를 도농구분 표준편차로 나눈 z(${r.zGap==null?'-':sign(r.zGap)})가 상위 45곳(z≥${D.cuts.z})에 드는 지역입니다.</div></div>
+    <div class="kv"><div><span>실제 수급률</span><b>${f1(r.actual)}%</b></div><div><span>기대 수급률(M1)</span><b>${f1(r.exp)}%</b></div>
+    <div><span>격차 순위</span><b>${r.rank}위 <small style="font-size:12px;color:#6F6A60">/ ${D.n}</small></b></div><div><span>65세 이상 인구</span><b>${r.pop65.toLocaleString()}명</b></div></div>`;
+  } else {
+    body += `<div class="kv"><div><span>실제 수급률</span><b>${f1(r.actual)}%</b></div><div><span>65세 이상 인구</span><b>${r.pop65.toLocaleString()}명</b></div></div>`;
+  }
+  body += `<div class="kv"><div><span>5년 상대 변화(수급률)</span><b>${sign(r.rel5)}%p</b></div><div><span>패널 잔차 기울기</span><b>${r.slope==null?'-':sign(r.slope)+'%p/년'}</b></div>
+    <div><span>근로소득 상대 변화</span><b>${sign(r.incChg)}%p</b></div><div><span>65세 이상 인구 증가</span><b>${r.g65==null?'-':sign(r.g65)+'%'}</b></div>
+    <div><span>실거래 신뢰도</span><b>${trustText(r)}</b></div><div><span>건보 지역 평균(천원)</span><b>${f1(r.ins)}</b></div></div>
+    <div class="hint" style="margin:-4px 0 8px">5년 상대 변화는 전국 대비(2020→2025)입니다. 근로소득 상대 변화는 전국 평균=100 대비 %p입니다.</div>`;
+  body += (r.ser ? trendBlock(r) : '') + `<div class="kv"><div><span>평균 근로소득</span><b>${f1(r.income)}백만원</b></div><div><span>독거노인가구비율</span><b>${f1(r.solo)}%</b></div>
+    <div><span>75세 이상 비율</span><b>${f1(r.r75)}%</b></div><div><span>장기요양 인정률</span><b>${f1(r.ltc)}%</b></div></div>`;
+  if(r.dis||r.bas){
+    body += `<div class="hint" style="margin-bottom:10px">보조 지표(기존 모델, 참고): ${r.dis?`장애인연금 격차 ${sign(r.dis.gap)}%p${r.dis.cand?' (후보)':''}`:''} ${r.bas?` · 기초생활 격차 ${sign(r.bas.gap)}%p${r.bas.cand?' (후보)':''}`:''}</div>`;
+  }
+  const key = r.sido+' '+r.name, list = D.services[key];
+  if(r.svc){
+    body += `<h4 style="margin:14px 0 4px">지자체 복지서비스 <span class="hint">(목록 등록 ${r.svc.n}건 · 노년 ${r.svc.elder} · 장애인 ${r.svc.dis} · 저소득 ${r.svc.low})</span></h4>`;
+    if(r.svc.note) body += `<div class="hint">${r.svc.note}</div>`;
+    body += `<div class="hint">서비스 수는 목록 등록 건수이며, 이용 가능 여부·질·종료 여부는 확인되지 않았습니다.</div>`;
+  }
+  if(list){
+    body += `<div id="svclist">` + list.slice(0,8).map(s=>`<div class="svc-item"><b>${s.name}</b><small>${s.dept} · ${s.life||'생애주기 미분류'}${s.target?' · '+s.target:''}${s.apply?' · 신청: '+s.apply:''}</small><br><small>${s.sum}${s.link?` <a href="${s.link}" target="_blank" rel="noopener">상세</a>`:''}</small></div>`).join('') + `</div>`;
+    if(list.length>8) body += `<button class="tab" id="more">서비스 ${list.length-8}건 더 보기</button>`;
+  } else if(r.tier==='none') {
+    body += `<div class="hint" style="margin-top:6px">해당 없음 지역이라 서비스 목록은 표시하지 않습니다.</div>`;
+  }
+  el.innerHTML = search + `<div class="sido">${r.sido}</div><h3>${r.name}</h3><div style="margin:6px 0 0">${badges}</div>` + body;
+  bindSearch();
+  const ti = document.getElementById('trendInner'); if(ti && r.ser) ti.appendChild(trendSvg(r, 450, 280));
+  const more = document.getElementById('more');
+  if(more) more.onclick = ()=>{ document.getElementById('svclist').innerHTML = list.map(s=>`<div class="svc-item"><b>${s.name}</b><small>${s.dept} · ${s.life||'생애주기 미분류'}${s.target?' · '+s.target:''}</small><br><small>${s.sum}${s.link?` <a href="${s.link}" target="_blank" rel="noopener">상세</a>`:''}</small></div>`).join(''); more.remove(); };
+}
+function bindSearch(){
+  const q = document.getElementById('q'); if(!q) return;
+  q.addEventListener('change', ()=>{ const hit = R.filter(r=>r.name===q.value.trim()); if(hit.length>=1) select(hit[0].id); });
+}
+function select(id){
+  if(selected) paths[selected].classList.remove('sel');
+  selected = id; paths[id].classList.add('sel'); paths[id].parentNode.appendChild(paths[id]);
+  renderDetail();
+}
+
+// ---------- 유형 흐름 + 목록
+document.getElementById('flow').innerHTML = ['A','B','AB','hold'].map(k=>
+  `<div style="border-left:6px solid ${TYPES[k].color}"><b>${TC[k]||0}곳</b>${TYPES[k].label}<br><span class="hint">${TYPES[k].desc}${k==='A'?` (강건 ${R.filter(r=>r.tier==='A'&&r.robust).length}, 모델 의존 ${R.filter(r=>r.tier==='A'&&!r.robust).length})`:''}</span></div>`).join('');
+const SCOPES = [
+  {id:'A', label:'유형 A 도시형', f:r=>r.tier==='A'},
+  {id:'Arob', label:'유형 A 중 강건', f:r=>r.tier==='A'&&r.robust},
+  {id:'Adep', label:'유형 A 중 모델 의존', f:r=>r.tier==='A'&&!r.robust},
+  {id:'B', label:'유형 B 농촌형', f:r=>r.tier==='B'},
+  {id:'AB', label:'유형 A+B', f:r=>r.tier==='AB'},
+  {id:'hold', label:'해석 보류', f:r=>r.tier==='hold'},
+  {id:'cand', label:'수준 후보 전체', f:r=>r.cand},
+];
+document.getElementById('scopes').innerHTML = SCOPES.map((s,i)=>`<label><input type="radio" name="scope" value="${s.id}" ${i===0?'checked':''}> ${s.label}</label>`).join('') + '<span class="hint" id="count"></span>';
+function renderTable(){
+  const sc = SCOPES.find(s=>s.id===document.querySelector('input[name=scope]:checked').value);
+  let rows = R.filter(sc.f);
+  const order = {AB:0,A:1,B:2,hold:3,none:4};
+  rows.sort((a,b)=> (order[a.tier]-order[b.tier]) || (a.tier==='B' ? (a.rel5??0)-(b.rel5??0) : (b.gap??-99)-(a.gap??-99)));
+  document.getElementById('count').textContent = `${rows.length}곳`;
+  document.getElementById('tbl').innerHTML = `<thead><tr><th class="l">#</th><th class="l">지역</th><th class="l">유형</th><th>수급률(%)</th><th>격차(%p)</th><th>90% 구간</th><th>5년 상대 변화</th><th>근로소득 상대 변화</th><th>65+ 인구 증가</th><th class="l">실거래 신뢰도</th><th class="l">표시</th><th>서비스</th></tr></thead><tbody>` +
+    rows.map((r,i)=>`<tr data-id="${r.id}" tabindex="0"><td class="l">${i+1}</td><td class="l"><b>${r.name}</b> <span class="hint">${short(r.sido)}</span></td><td class="l"><span class="badge b-${r.tier}">${TYPES[r.tier].label.replace(/ \(.*\)/,'')}</span></td><td>${f1(r.actual)}</td><td>${r.ok?`<b>${sign(r.gap)}</b>`:'-'}</td><td>${r.ok?f1(r.lo)+' ~ '+f1(r.hi):'-'}</td><td>${sign(r.rel5)}</td><td>${sign(r.incChg)}</td><td>${r.g65==null?'-':sign(r.g65)+'%'}</td><td class="l">${trustText(r)}</td><td class="l">${r.cand?`<span class="badge ${r.robust?'b-ok':'b-dep'}">${r.robust?'강건':'모델 의존'}</span>`:''}${r.small?'<span class="badge b-small">소규모</span>':''}${r.up?'<span class="badge b-hold">소득↑</span>':''}</td><td>${r.svc?r.svc.n:'-'}</td></tr>`).join('') + '</tbody>';
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    tr.onclick = ()=>{ select(tr.dataset.id); document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'}); };
+    tr.onkeydown = e=>{ if(e.key==='Enter') tr.onclick(); };
+  });
+}
+document.querySelectorAll('input[name=scope]').forEach(i=>i.onchange=renderTable);
+
+// ---------- 유형별 특성·대표 지역·서비스
+(function(){
+  const g = ['유형 A 도시형(수준 격차)','유형 B 농촌형(하락 추세)','유형 A+B(둘 다)','해석 보류(소득 상승 동반)','해당 없음'];
+  const fmt = (v,lab)=> v==null ? '-' : (Math.abs(v)>=1000 ? Math.round(v).toLocaleString() : v.toFixed(Math.abs(v)<10?2:1));
+  document.getElementById('char').innerHTML = `<table><thead><tr><th class="l">변수</th><th>A 도시형</th><th>B 농촌형</th><th>A+B</th><th>해석 보류</th><th>해당 없음</th><th>A p</th><th>B p</th></tr></thead><tbody>` +
+    D.char.map(c=>`<tr class="nohover"><td class="l">${c['변수']}</td>${g.map(k=>`<td>${fmt(c[k+' 중앙값'])}</td>`).join('')}<td>${pf(c['유형 A vs 해당 없음 p(Mann-Whitney)'])}</td><td>${pf(c['유형 B vs 해당 없음 p(Mann-Whitney)'])}</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('rep').innerHTML = ['유형 A 도시형(수준 격차)','유형 B 농촌형(하락 추세)','유형 A+B(둘 다)'].map(t=>`<h4 style="margin:10px 0 4px">${t}</h4>` + D.rep.filter(r=>r['유형']===t).map(r=>`<div class="rep">${r['프로필']}</div>`).join('')).join('');
+  const S = D.svt, fl = ['신청_온라인','신청_방문','신청_정보없음','대상_노인','대상_저소득','대상_장애인','대상_노인또는저소득','대상_노인이면서저소득'];
+  const lab = {신청_온라인:'온라인 신청 가능(인터넷·모바일·이메일)',신청_방문:'방문 신청',신청_정보없음:'신청방법 정보 없음',대상_노인:'노년 대상',대상_저소득:'저소득 대상',대상_장애인:'장애인 대상',대상_노인또는저소득:'노년 또는 저소득',대상_노인이면서저소득:'노년이면서 저소득'};
+  document.getElementById('svtab').innerHTML = `<h2>유형별 서비스 구성(지역별 비중의 평균, %)</h2><table><thead><tr><th class="l">항목</th>${S.map(s=>`<th>${s['유형'].replace(/\(.*\)/,'')}</th>`).join('')}</tr></thead><tbody>` +
+    `<tr class="nohover"><td class="l">지역 수</td>${S.map(s=>`<td>${s['지역수']}</td>`).join('')}</tr><tr class="nohover"><td class="l">지역당 서비스 수(중앙값)</td>${S.map(s=>`<td>${s['지역당_서비스_중앙값']}</td>`).join('')}</tr>` +
+    fl.map(f=>`<tr class="nohover"><td class="l">${lab[f]}</td>${S.map(s=>`<td>${(s[f+'_비중(지역별 비중의 평균)']*100).toFixed(1)}</td>`).join('')}</tr>`).join('') + `</tbody></table><p class="hint" style="margin-top:8px">서비스는 신청방법·대상이 여러 개일 수 있어 합이 100%가 아닙니다. 신청방법·대상 정보가 비어 있는 서비스가 있습니다(신청방법 약 19%).</p>`;
+  document.getElementById('svtest').innerHTML = `<table><thead><tr><th class="l">항목</th><th>A 중앙값</th><th>B 중앙값</th><th>p</th></tr></thead><tbody>` +
+    D.svtest.map(t=>`<tr class="nohover"><td class="l">${lab[t['항목']]||'지역당 서비스 수'}</td><td>${t['A_중앙값'].toFixed(2)}</td><td>${t['B_중앙값'].toFixed(2)}</td><td>${pf(t['p'])}</td></tr>`).join('') + `</tbody></table><p class="hint" style="margin-top:8px">유형 B 지역은 방문 신청 비중이 높고, 유형 A 지역은 저소득·장애인 대상과 온라인 신청 비중이 상대적으로 높습니다. 서비스의 질이나 접근성을 뜻하지는 않습니다.</p>`;
+})();
+
+// ---------- 모델 요약
+(function(){
+  const names = {'M0 기존':'M0 기존(근로소득·독거노인·1인가구·고용률)','M1 자격 요인 보강':'M1 자격 요인 보강(주 분석)','M2 전체(자격+접근)':'M2 전체(자격+접근 요인, 민감도)','M1a 실거래만(건보 제외)':'참고: 실거래만','M1b 건보만(실거래 제외)':'참고: 건강보험료만'};
+  document.getElementById('perf').innerHTML = `<table><thead><tr><th class="l">모델</th><th class="l">방식</th><th>R²(로짓)</th><th>MAE(%p)</th><th>후보 수(표준화 전)</th></tr></thead><tbody>` +
+    D.perf.map(p=>`<tr class="nohover ${p['모델']==='M1 자격 요인 보강'&&p['방식']===D.method?'main':''}"><td class="l">${names[p['모델']]||p['모델']}</td><td class="l">${p['방식']}</td><td>${p['R2_로짓'].toFixed(3)}</td><td>${p['MAE_퍼센트p'].toFixed(2)}</td><td>${p['후보수']}</td></tr>`).join('') + `</tbody></table>
+    <p class="hint" style="margin-top:10px">M1은 라쏘가 OLS보다 공간 CV MAE가 0.05%p 넘게 낮아(2.82 대 2.90) 라쏘를 썼습니다. 설명력 향상의 대부분은 건강보험료에서 옵니다. 세 모델 모두에서 후보인 지역은 ${D.n_robust}곳(강건)입니다.</p>`;
+  const cs = D.coef, m = Math.max(...cs.map(c=>Math.abs(c['표준화계수'])));
+  document.getElementById('coef').innerHTML = cs.map(c=>{
+    const v = c['표준화계수'], w = Math.abs(v)/m*50, left = v>=0?50:50-w;
+    return `<div class="cbar"><span class="lab">${c['변수'].replace('_퍼센트','').replace('_백만원','').replace('ln','ln ')}</span><span class="track"><span class="zero"></span><span class="fill" style="left:${left}%;width:${w}%;background:${v>=0?'#C8442F':'#35689C'}"></span></span><span class="val">${v>0?'+':''}${v.toFixed(3)}</span></div>`;
+  }).join('') + `<p class="hint" style="margin-top:8px">라쏘는 계수를 줄여 선택하므로 크기는 상대 비교용입니다.</p>`;
+  document.getElementById('hyper').innerHTML = `<table><thead><tr><th class="l">비교</th><th>기대 겹침</th><th>실제 겹침</th><th>p(더 적을 확률)</th></tr></thead><tbody>` +
+    D.hyper.map(h=>`<tr class="nohover"><td class="l">${h['검정']}</td><td>${h['기대_겹침'].toFixed(1)}</td><td>${h['실제_겹침']}</td><td>${h['초기하_p_이하'].toFixed(3)}</td></tr>`).join('') + `</tbody></table>
+    <p class="hint" style="margin-top:10px">두 신호는 서로 독립이며 도시와 농촌에서 다르게 나타납니다. 같은 유형 지역 안에서(표준화 B 민감도) 겹침은 우연 수준입니다(기대 13.3, 실제 12). 그래서 교집합만 우선 후보로 삼지 않고 두 유형으로 나눕니다.</p>`;
+  const main = D.acc.filter(a=>a['모형'].startsWith('주')), r2 = D.accR2.find(a=>a['모형'].startsWith('주'));
+  document.getElementById('acc').innerHTML = `<table><thead><tr><th class="l">접근 요인</th><th>계수(%p)</th><th>p값</th></tr></thead><tbody>` +
+    main.map(a=>`<tr class="nohover"><td class="l">${a['변수'].replace('_퍼센트','').replace('_2025','')}</td><td>${(a['계수']>0?'+':'')+a['계수'].toFixed(2)}</td><td>${pf(a['p값'])}</td></tr>`).join('') + `</tbody></table>
+    <p class="hint" style="margin-top:10px">표본 ${r2['표본']}곳, R² ${r2['R2'].toFixed(2)}. 접근 요인은 M1 격차의 작은 부분(약 ${Math.round(r2['R2']*100)}%)만 설명합니다. 군·구는 더미(기준: 시).</p>`;
+})();
+
+// ---------- 이분산 점검
+(function(){
+  const t1 = rows=>rows;
+  document.getElementById('vtab').innerHTML = `<table><thead><tr><th class="l">도농</th><th>지역수</th><th>편향(평균 격차)</th><th>격차 표준편차</th><th>평균 절대 격차</th></tr></thead><tbody>` +
+    D.vtab.map(v=>`<tr class="nohover"><td class="l">${v['도농구분']}</td><td>${v['지역수']}</td><td>${v['M1 격차 평균(편향)'].toFixed(2)}</td><td>${v['M1 격차 표준편차'].toFixed(2)}</td><td>${v['평균 절대 격차'].toFixed(2)}</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('lvl').innerHTML = `<table><thead><tr><th class="l">선정 방식</th><th>후보</th><th>구</th><th>시</th><th>군</th><th>구 비중</th><th>기본 45와 겹침</th></tr></thead><tbody>` +
+    D.lvl.map((l,i)=>`<tr class="nohover ${l['수준축_선정방식'].startsWith('[주 결과]')?'main':''}"><td class="l">${l['수준축_선정방식']}</td><td>${l['후보수']}</td><td>${l['구']}</td><td>${l['시']}</td><td>${l['군']}</td><td>${(l['구_비중']*100).toFixed(0)}%</td><td>${l['기본45와_겹침']}</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('ctab').innerHTML = `<table><thead><tr><th class="l">65세 이상 인구</th><th>지역</th><th>변화 평균</th><th>변화 표준편차</th><th>군 비중</th></tr></thead><tbody>` +
+    D.ctab.map(c=>`<tr class="nohover"><td class="l">${c['65세 이상 인구 범위']}</td><td>${c['지역수']}</td><td>${c['5년 상대 변화 평균'].toFixed(2)}</td><td>${c['5년 상대 변화 표준편차'].toFixed(2)}</td><td>${(c['군 비중']*100).toFixed(0)}%</td></tr>`).join('') + `</tbody></table>`;
+  document.getElementById('chgt').innerHTML = `<table><thead><tr><th class="l">선정 방식</th><th>신호</th><th>구</th><th>시</th><th>군</th><th>군 비중</th><th>기본과 겹침</th></tr></thead><tbody>` +
+    D.chgt.map((l,i)=>`<tr class="nohover ${i===0?'main':''}"><td class="l">${l['변화축_선정방식']}</td><td>${l['변화신호수']}</td><td>${l['구']}</td><td>${l['시']}</td><td>${l['군']}</td><td>${(l['군_비중']*100).toFixed(0)}%</td><td>${l['기본과_겹침']}</td></tr>`).join('') + `</tbody></table>
+    <p class="hint" style="margin-top:8px">변화의 군 쏠림은 분산 차이보다 평균 차이(작은 지역일수록 더 많이 하락)에서 옵니다. 구간 SD로만 나눈 z는 쏠림을 거의 줄이지 못하고, 인구 구간 안에서 하위를 고르면 줄어듭니다.</p>`;
+  document.getElementById('std').innerHTML = `<div class="tablewrap"><table><thead><tr><th class="l">방식</th><th>수준 후보</th><th>변화 신호</th><th>기대 겹침</th><th>실제 겹침</th><th>p(더 적을 확률)</th><th>유형 A</th><th>유형 B</th><th>A+B</th><th>해석 보류</th><th>A 중 구</th><th>B 중 군</th></tr></thead><tbody>` +
+    D.std.map((s,i)=>`<tr class="nohover ${s['방식'].startsWith('[주 결과]')?'main':''}"><td class="l">${s['방식']}</td><td>${s['수준후보']}</td><td>${s['변화신호']}</td><td>${s['기대_겹침'].toFixed(1)}</td><td>${s['실제_겹침']}</td><td>${s['p_이하'].toFixed(3)}</td><td>${s['유형A']}</td><td>${s['유형B']}</td><td>${s['유형AB']}</td><td>${s['해석보류']}</td><td>${s['유형A_구']}</td><td>${s['유형B_군']}</td></tr>`).join('') + `</tbody></table></div>`;
+})();
+
+
+// =====================================================================
+// 1차 그림: 흐름 띠, 두 지도, 산점도, 추이, 재산 요인 보정 전후
+// =====================================================================
+const NOTE = '현장 확인 우선순위 후보이며 미발굴의 증거가 아님';
+const TCOL = {AB:'#B2182B', A:'#4C78A8', B:'#F0A04B', hold:'#9E7BB5', none:'#B9B2A4'};
+const KCOL = {'구':'#4C78A8','시':'#6BA292','군':'#E6A23C'};
+const el = (n, a={}, t) => { const e = document.createElementNS(NS, n); for(const k in a) e.setAttribute(k, a[k]); if(t!=null) e.textContent = t; return e; };
+const MAPS = [];
+
+// ---- 5. 흐름 띠 (Sankey 형태)
+(function(){
+  const F = D.flow, W = 1100, H = 190, X0 = 10, X1 = 380, X2 = 770, BW = 150, top = 20, avail = 150, u = avail/Math.max(F.n, 1);
+  const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'분석 흐름'});
+  const box = (x,y,h,c,l1,l2)=>{ s.appendChild(el('rect',{x,y,width:BW,height:Math.max(h,14),rx:6,fill:c})); s.appendChild(el('text',{x:x+8,y:y+Math.max(h,14)/2+4,'font-size':12,fill:'#fff','font-weight':700},l1)); if(l2) s.appendChild(el('text',{x:x+BW+8,y:y+Math.max(h,14)/2+4,'font-size':12,fill:'#4A463D'},l2)); };
+  const link = (x1,y1,h1,x2,y2,h2,c)=>{ s.appendChild(el('path',{d:`M${x1},${y1} C${(x1+x2)/2},${y1} ${(x1+x2)/2},${y2} ${x2},${y2} L${x2},${y2+h2} C${(x1+x2)/2},${y2+h2} ${(x1+x2)/2},${y1+h1} ${x1},${y1+h1} Z`, fill:c, opacity:.22})); };
+  // 열 1: 전체
+  const hN = F.n*u*0.55; // 전체 막대는 높이를 줄여 겹침 없이 표시
+  const yN = top;
+  // 열 2: 수준 후보 / 변화 신호 (겹치는 지역은 두 막대 모두에 포함)
+  const hL = F.level*u*1.6, hC = F.change*u*1.6, yL = top, yC = top+hL+14;
+  link(X0+BW, yN, hN*0.45, X1, yL, hL, '#4C78A8'); link(X0+BW, yN+hN*0.5, hN*0.5, X1, yC, hC, '#F0A04B');
+  box(X0, yN, hN, '#5A554B', `${F.n}곳 시군구`, ''); box(X1, yL, hL, '#4C78A8', `수준 후보 ${F.level}`, 'M1 격차 z 상위'); box(X1, yC, hC, '#F0A04B', `변화 신호 ${F.change}`, '5년 하락 또는 패널 잔차 하락');
+  // 열 3: 유형
+  const items = [['A',F.A,'유형 A 도시형'],['AB',F.AB,'유형 A+B'],['B',F.B,'유형 B 농촌형'],['hold',F.hold,'해석 보류 (소득 상승 동반)']];
+  let y = top; const pos = {};
+  items.forEach(it=>{ const h = it[1]*u*1.6; pos[it[0]] = [y,h]; box(X2, y, h, TCOL[it[0]], `${it[1]}곳`, it[2]); y += Math.max(h,14)+8; });
+  link(X1+BW, yL, F.A*u*1.6, X2, pos.A[0], pos.A[1], '#4C78A8');
+  link(X1+BW, yL+F.A*u*1.6, F.AB*u*1.6, X2, pos.AB[0], pos.AB[1], '#B2182B');
+  link(X1+BW, yC, F.AB*u*1.6, X2, pos.AB[0], pos.AB[1], '#B2182B');
+  link(X1+BW, yC+F.AB*u*1.6, F.B*u*1.6, X2, pos.B[0], pos.B[1], '#F0A04B');
+  link(X1+BW, yC+(F.AB+F.B)*u*1.6, F.hold*u*1.6, X2, pos.hold[0], pos.hold[1], '#9E7BB5');
+  document.getElementById('flowsvg').appendChild(s);
+  document.getElementById('flowtitle').textContent = `${F.n}곳 가운데 수준 후보 ${F.level}곳, 변화 신호 ${F.change}곳이며 둘 다인 곳은 ${F.AB}곳뿐이다`;
+})();
+
+// ---- 1. 수준 지도 / 변화 지도 나란히
+function buildMap(host, fillFn){
+  const svg = el('svg', {viewBox:`0 0 ${D.width} ${D.height}`, role:'img'}); svg.classList.add('mp');
+  const paths = {};
+  R.forEach(r=>{
+    const p = el('path', {d:r.d, 'fill-rule':'evenodd', fill:fillFn(r)});
+    p.dataset.id = r.id;
+    if(r.tier==='A') p.classList.add('tA'); else if(r.tier==='B') p.classList.add('tB'); else if(r.tier==='AB') p.classList.add('tAB');
+    p.addEventListener('mousemove', e=>{ tip.innerHTML = `<b>${short(r.sido)} ${r.name}</b><br>${TYPES[r.tier].label}<br>격차 z ${r.zGap==null?'-':sign(r.zGap)} · 5년 상대 변화 ${sign(r.rel5)}%p`; tip.style.left = Math.min(e.clientX+14, innerWidth-280)+'px'; tip.style.top=(e.clientY+14)+'px'; tip.style.opacity=1; });
+    p.addEventListener('mouseleave', ()=>tip.style.opacity=0);
+    p.addEventListener('click', ()=>select(r.id));
+    paths[r.id] = p;
+  });
+  // 유형 테두리가 위에 보이도록 A/B/A+B를 뒤로
+  ['', 'tA', 'tB', 'tAB'].forEach(cls=>R.forEach(r=>{ const p = paths[r.id]; if((cls==='' && !p.classList.length) || (cls && p.classList.contains(cls))) svg.appendChild(p); }));
+  host.appendChild(svg); MAPS.push({svg, paths});
+}
+buildMap(document.getElementById('mapL'), r=> r.zGap==null ? '#CFCBC0' : divColor(r.zGap, 3));
+buildMap(document.getElementById('mapC'), r=> r.rel5==null ? '#CFCBC0' : divColor(-r.rel5, 5));
+document.getElementById('legL').innerHTML = `<span>실제가 더 높음</span><span class="bar" style="background:linear-gradient(90deg,${hex(BLUE)},${hex(MID)},${hex(RED)})"></span><span>격차 z 큼 (z≥${D.cuts.z}이면 수준 후보)</span>`;
+document.getElementById('legC').innerHTML = `<span>덜 하락</span><span class="bar" style="background:linear-gradient(90deg,${hex(BLUE)},${hex(MID)},${hex(RED)})"></span><span>전국 대비 더 하락 (≤${D.cuts.rel5}%p이면 하위 25%)</span>`;
+const bl = `<span class="sw"><i style="border:2px solid #2F5D8C;background:#fff"></i>유형 A 테두리</span><span class="sw"><i style="border:2px solid #C77100;background:#fff"></i>유형 B 테두리</span><span class="sw"><i style="border:2px solid #7A0F1E;background:#fff"></i>유형 A+B 테두리</span><span class="sw"><i style="background:#CFCBC0"></i>격차 z 없음(M1 분석 제외)</span>`;
+document.getElementById('legL2').innerHTML = bl; document.getElementById('legC2').innerHTML = bl;
+
+// ---- 2. 두 축 산점도
+let scMode = 'type';
+function drawScatter(){
+  const host = document.getElementById('scatter'); host.innerHTML = '';
+  const W = 510, H = 400, m = {l:44, r:14, t:14, b:46};
+  const pts = R.filter(r=>r.zGap!=null && r.rel5!=null);
+  const xs = pts.map(r=>r.zGap), ys = pts.map(r=>r.rel5);
+  const x0 = Math.floor(Math.min(...xs)-.3), x1 = Math.ceil(Math.max(...xs)+.3), y0 = Math.floor(Math.min(...ys)-.5), y1 = Math.ceil(Math.max(...ys)+.5);
+  const X = v => m.l + (v-x0)/(x1-x0)*(W-m.l-m.r), Y = v => H-m.b - (v-y0)/(y1-y0)*(H-m.t-m.b);
+  const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'두 축 산점도'});
+  for(let v=Math.ceil(x0); v<=x1; v++){ s.appendChild(el('line',{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:'#EFE9DB'})); s.appendChild(el('text',{x:X(v),y:H-m.b+16,'font-size':12,'text-anchor':'middle',fill:'#6F6A60'},v)); }
+  for(let v=Math.ceil(y0); v<=y1; v+=1){ s.appendChild(el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#EFE9DB'})); s.appendChild(el('text',{x:m.l-6,y:Y(v)+4,'font-size':12,'text-anchor':'end',fill:'#6F6A60'},v)); }
+  s.appendChild(el('line',{x1:X(D.cuts.z),x2:X(D.cuts.z),y1:m.t,y2:H-m.b,stroke:'#4C78A8','stroke-dasharray':'4 4'}));
+  s.appendChild(el('line',{x1:m.l,x2:W-m.r,y1:Y(D.cuts.rel5),y2:Y(D.cuts.rel5),stroke:'#F0A04B','stroke-dasharray':'4 4'}));
+  s.appendChild(el('text',{x:W-m.r-4,y:m.t+14,'text-anchor':'end','font-size':12,fill:'#2F5D8C','font-weight':700},'수준 격차만 (유형 A)'));
+  s.appendChild(el('text',{x:m.l+6,y:H-m.b-8,'font-size':12,fill:'#B26A00','font-weight':700},'하락 추세만 (유형 B)'));
+  s.appendChild(el('text',{x:W-m.r-4,y:H-m.b-8,'text-anchor':'end','font-size':12,fill:'#7A0F1E','font-weight':700},'둘 다 (A+B)'));
+  s.appendChild(el('text',{x:(m.l+W-m.r)/2,y:H-6,'text-anchor':'middle','font-size':12,fill:'#4A463D'},'M1 격차 z (도농 표준편차로 나눈 기대−실제, 오른쪽일수록 실제가 낮음)'));
+  s.appendChild(el('text',{transform:`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`,'text-anchor':'middle','font-size':12,fill:'#4A463D'},'5년 상대 변화 (%p, 아래일수록 전국 대비 하락)'));
+  const color = r => scMode==='type' ? TCOL[r.tier] : KCOL[r.kind];
+  [...pts].sort((a,b)=>(a.tier==='none'?0:1)-(b.tier==='none'?0:1)).forEach(r=>{
+    const c = el('circle', {cx:X(r.zGap), cy:Y(r.rel5), r: r.id===selected?7:(r.tier==='none'?3.6:5), fill:color(r), 'fill-opacity': r.tier==='none'&&scMode==='type'?.55:.9, stroke: r.id===selected?'#22201C':'#fff', 'stroke-width': r.id===selected?2.2:.8, style:'cursor:pointer'});
+    c.addEventListener('mousemove', e=>{ tip.innerHTML = `<b>${short(r.sido)} ${r.name}</b> (${r.kind})<br>${TYPES[r.tier].label}<br>격차 z ${sign(r.zGap)} · 5년 상대 변화 ${sign(r.rel5)}%p`; tip.style.left=Math.min(e.clientX+14, innerWidth-280)+'px'; tip.style.top=(e.clientY+14)+'px'; tip.style.opacity=1; });
+    c.addEventListener('mouseleave', ()=>tip.style.opacity=0);
+    c.addEventListener('click', ()=>select(r.id));
+    s.appendChild(c);
+  });
+  host.appendChild(s);
+  const miss = R.length - pts.length;
+  document.getElementById('scnote').textContent = `점 ${pts.length}개 (격차 z가 없는 ${miss}곳 — 세종·실거래 표본 부족 지역 — 은 제외). 점선: 수준 후보 경계(z≥${D.cuts.z})와 5년 하락 경계(≤${D.cuts.rel5}%p). 세로 축은 5년 하락 신호만 보여 주며 패널 잔차 하락은 색(유형)에 반영됩니다.`;
+  document.getElementById('sclegend').innerHTML = scMode==='type'
+    ? ['AB','A','B','hold','none'].map(k=>`<span class="sw"><i style="background:${TCOL[k]}"></i>${TYPES[k].label}</span>`).join('')
+    : ['구','시','군'].map(k=>`<span class="sw"><i style="background:${KCOL[k]}"></i>${k}</span>`).join('');
+}
+document.getElementById('scToggle').innerHTML = [['type','유형 색'],['kind','도농구분 색']].map(([k,l])=>`<button class="tab" data-m="${k}" aria-pressed="${k===scMode}">${l}</button>`).join('');
+document.querySelectorAll('#scToggle .tab').forEach(b=>b.onclick=()=>{ scMode=b.dataset.m; document.querySelectorAll('#scToggle .tab').forEach(x=>x.setAttribute('aria-pressed', x===b)); drawScatter(); });
+
+// ---- 3. 수급률 추이
+function trendSvg(r, W=540, H=300){
+  const S = D.series, yrs = S.years, m = {l:44, r:116, t:14, b:30};
+  const lines = [
+    {k:'region', label:r.name, v:r.ser, c: TCOL[r.tier]==='#B9B2A4' ? '#22201C' : TCOL[r.tier], w:3.2},
+    {k:'nat', label:'전국', v:S.nat, c:'#6F6A60', w:1.8},
+    {k:'reg', label:'권역 평균', v:S.region[r.region], c:'#B08D57', w:1.6, d:'5 4'},
+    {k:'bin', label:'같은 규모('+r.bin+')', v:S.bin[r.bin], c:'#2F7F78', w:1.6, d:'2 3'},
+  ].filter(l=>l.v);
+  const all = lines.flatMap(l=>l.v), y0 = Math.floor(Math.min(...all)-1), y1 = Math.ceil(Math.max(...all)+1);
+  const X = i => m.l + i/(yrs.length-1)*(W-m.l-m.r), Y = v => H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+  const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'수급률 추이'});
+  for(let v=y0; v<=y1; v+=Math.max(1,Math.round((y1-y0)/5))){ s.appendChild(el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#EFE9DB'})); s.appendChild(el('text',{x:m.l-6,y:Y(v)+4,'font-size':12,'text-anchor':'end',fill:'#6F6A60'},v+'%')); }
+  yrs.forEach((y,i)=>s.appendChild(el('text',{x:X(i),y:H-10,'font-size':12,'text-anchor':'middle',fill:'#6F6A60'},y)));
+  const lab = [];
+  lines.forEach(l=>{
+    const d = l.v.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join('');
+    s.appendChild(el('path',{d, fill:'none', stroke:l.c, 'stroke-width':l.w, 'stroke-dasharray':l.d||'', 'stroke-linecap':'round'}));
+    if(l.k==='region') l.v.forEach((v,i)=>s.appendChild(el('circle',{cx:X(i),cy:Y(v),r:3.6,fill:l.c,stroke:'#fff','stroke-width':1.2})));
+    lab.push({y:Y(l.v[l.v.length-1]), l});
+  });
+  lab.sort((a,b)=>a.y-b.y); for(let i=1;i<lab.length;i++) if(lab[i].y-lab[i-1].y<14) lab[i].y = lab[i-1].y+14;
+  lab.forEach(o=>{ const l=o.l, last=l.v[l.v.length-1], first=l.v[0]; s.appendChild(el('text',{x:W-m.r+8,y:o.y+4,'font-size':12,fill:l.c,'font-weight':l.k==='region'?700:500},`${l.label} ${last.toFixed(1)}%`)); });
+  return s;
+}
+function trendTitle(r){
+  const d = r.ser ? r.ser[r.ser.length-1]-r.ser[0] : null, n = D.series.nat[D.series.nat.length-1]-D.series.nat[0];
+  return d==null ? '' : `${r.name}의 수급률은 2020년 이후 ${sign(d)}%p 변했고 전국은 ${sign(n)}%p 변했다`;
+}
+function trendBlock(r){
+  return `<div class="gapbox" style="margin-top:14px"><div style="font-weight:700;font-size:14px;margin-bottom:4px">${trendTitle(r)}</div><div id="trendInner"></div>
+    <div class="hint">${r.up?'<span class="badge b-hold">소득 상승 동반</span> 근로소득이 전국 대비 상대적으로 올라 이 지역의 하락은 자격 변화일 수 있습니다. ':''}굵은 선: 이 지역, 회색: 전국, 점선: 권역 평균과 같은 65세 이상 인구 구간(Q1 작음~Q4 큼) 평균(수급자수 합 ÷ 65세 이상 인구 합).</div></div>`;
+}
+function drawTrendCard(){
+  const host = document.getElementById('trendCard'); const r = selected ? byId[selected] : null;
+  host.innerHTML = '';
+  if(!r){ host.innerHTML = '<div class="empty">지도나 산점도에서 지역을 선택하면 수급률 추이가 나타납니다.</div>'; document.getElementById('trendTitle').textContent = '선택한 지역의 수급률이 전국·같은 규모 지역과 어떻게 달랐는지 보여 준다'; return; }
+  document.getElementById('trendTitle').textContent = trendTitle(r);
+  const wrap = document.createElement('div'); wrap.appendChild(trendSvg(r)); host.appendChild(wrap);
+  const bd = document.createElement('div'); bd.style.marginTop='6px';
+  bd.innerHTML = `<span class="badge b-${r.tier}">${TYPES[r.tier].label}</span>` + (r.up?'<span class="badge b-hold">소득 상승 동반</span>':'') + (r.small?'<span class="badge b-small">소규모 지역</span>':'');
+  host.appendChild(bd);
+}
+
+// ---- 4. 재산 요인 보정 전후
+(function(){
+  const hi = D.hi, W = 540, H = 400, m = {l:104, r:104, t:26, b:16};
+  const ly = n => Math.log10(n);
+  const maxR = Math.max(...hi.flatMap(h=>[h['순위_M0'], h['순위_M1']]));
+  const Y = n => m.t + (ly(n)-ly(1))/(ly(maxR+10)-ly(1))*(H-m.t-m.b);
+  const xl = m.l, xr = W-m.r;
+  const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'재산 요인 보정 전후 순위'});
+  s.appendChild(el('text',{x:xl,y:14,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#4A463D'},'M0 순위(보정 전)'));
+  s.appendChild(el('text',{x:xr,y:14,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#4A463D'},'M1 순위(보정 후)'));
+  const cls = h => (h['순위_M1']-h['순위_M0']>=30) ? 'down' : (h['순위_M1']<=20 ? 'stay' : 'mid');
+  const col = {down:'#C8442F', stay:'#35689C', mid:'#B9B2A4'};
+  const spread = (key)=>{ const o = hi.map(h=>({h, y:Y(h[key])})).sort((a,b)=>a.y-b.y); for(let i=1;i<o.length;i++) if(o[i].y-o[i-1].y<13) o[i].y=o[i-1].y+13; return Object.fromEntries(o.map(x=>[x.h['시군구'], x.y])); };
+  const yl = spread('순위_M0'), yr = spread('순위_M1');
+  [...hi].sort((a,b)=>(cls(a)==='mid'?0:1)-(cls(b)==='mid'?0:1)).forEach(h=>{
+    const c = col[cls(h)], w = cls(h)==='mid'?1.2:2.8;
+    s.appendChild(el('line',{x1:xl,y1:Y(h['순위_M0']),x2:xr,y2:Y(h['순위_M1']),stroke:c,'stroke-width':w,'stroke-opacity':cls(h)==='mid'?.7:.95}));
+    s.appendChild(el('circle',{cx:xl,cy:Y(h['순위_M0']),r:3.4,fill:c})); s.appendChild(el('circle',{cx:xr,cy:Y(h['순위_M1']),r:3.4,fill:c}));
+    s.appendChild(el('text',{x:xl-8,y:yl[h['시군구']]+4,'text-anchor':'end','font-size':12,fill:c,'font-weight':cls(h)==='mid'?400:700},`${h['시군구']} ${h['순위_M0']}위`));
+    s.appendChild(el('text',{x:xr+8,y:yr[h['시군구']]+4,'font-size':12,fill:c,'font-weight':cls(h)==='mid'?400:700},`${h['순위_M1']}위 ${h['시군구']}`));
+  });
+  document.getElementById('slope').appendChild(s);
+  // MAE 막대
+  const B = D.maes, bw = 330, bh = 24, s2 = el('svg', {viewBox:`0 0 540 ${B.length*(bh+10)+10}`, role:'img', 'aria-label':'모델별 공간 CV MAE'});
+  const mx = Math.max(...B.map(b=>b.mae));
+  B.forEach((b,i)=>{ const y = 6+i*(bh+10);
+    s2.appendChild(el('text',{x:0,y:y+16,'font-size':12,fill:'#22201C','font-weight':b.model==='M1(주)'?700:400},b.model));
+    s2.appendChild(el('rect',{x:78,y,width:b.mae/mx*bw,height:bh,rx:5,fill:b.model==='M1(주)'?'#C8442F':(b.model==='건보만'?'#E6A785':'#B9B2A4')}));
+    s2.appendChild(el('text',{x:78+b.mae/mx*bw+6,y:y+16,'font-size':12,fill:'#4A463D'},`${b.mae.toFixed(2)} (${b.kind})`)); });
+  document.getElementById('maebar').appendChild(s2);
+})();
+
+// ---- 선택 연동(모든 지도·산점도·추이)
+const _select = select;
+select = function(id){
+  MAPS.forEach(M=>{ if(selected && M.paths[selected]) M.paths[selected].classList.remove('sel'); });
+  _select(id);
+  MAPS.forEach(M=>{ const p = M.paths[id]; if(p){ p.classList.add('sel'); M.svg.appendChild(p); } });
+  drawScatter(); drawTrendCard();
+  const inner = document.getElementById('trendInner'); if(inner && byId[id].ser) inner.appendChild(trendSvg(byId[id], 450, 280));
+};
+drawScatter(); drawTrendCard();
+
+// =====================================================================
+// 2차 그림: 서비스 구성 누적 막대, 유형별 특성 분포, 민감도·이분산
+// =====================================================================
+// ---- 6. 유형별 서비스 구성 누적 막대
+function stackedBars(hostId, rows, cats, title){
+  const W = 540, rowH = 36, m = {l:100, r:12, t:8, b:8}, H = m.t + rows.length*rowH + m.b;
+  const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':title});
+  rows.forEach((r,i)=>{
+    const y = m.t + i*rowH; let x = m.l; const tot = cats.reduce((a,c)=>a+r.v[c.k],0) || 1;
+    s.appendChild(el('text',{x:m.l-8,y:y+rowH/2-1,'text-anchor':'end','font-size':12,'font-weight':700,fill:'#22201C'},r.label));
+    s.appendChild(el('text',{x:m.l-8,y:y+rowH/2+12,'text-anchor':'end','font-size':12,fill:'#8A8473'},r.sub));
+    cats.forEach(c=>{ const w = r.v[c.k]/tot*(W-m.l-m.r);
+      s.appendChild(el('rect',{x,y:y+3,width:Math.max(w,0),height:rowH-8,fill:c.c}));
+      if(w>26) s.appendChild(el('text',{x:x+w/2,y:y+rowH/2+3,'text-anchor':'middle','font-size':12,fill:c.t||'#fff','font-weight':600},(r.v[c.k]/tot*100).toFixed(0)+'%'));
+      x += w; });
+  });
+  const host = document.getElementById(hostId); host.appendChild(s);
+  const lg = document.createElement('div'); lg.className='legend'; lg.innerHTML = cats.map(c=>`<span class="sw"><i style="background:${c.c}"></i>${c.l}</span>`).join(''); host.appendChild(lg);
+}
+(function(){
+  const T = {A:'유형 A 도시형', B:'유형 B 농촌형', AB:'유형 A+B', hold:'해석 보류'};
+  const rows = ['A','B','AB','hold'].map(k=>{ const v = D.svStack.find(s=>s.type===k); return v && {label:T[k], sub:`${v.regions}곳`, v}; }).filter(Boolean);
+  stackedBars('svStackA', rows, [
+    {k:'신청_온라인가능', l:'온라인 가능(인터넷·모바일·이메일 포함)', c:'#2F7F78'}, {k:'신청_방문만', l:'방문만', c:'#B08D57'}, {k:'신청_기타만', l:'전화·우편 등', c:'#9AA5B1'}, {k:'신청_정보없음', l:'정보 없음', c:'#E3DCCE', t:'#6F6A60'}], '신청방법');
+  stackedBars('svStackB', rows, [
+    {k:'대상_노인·저소득', l:'노년이면서 저소득', c:'#B2182B'}, {k:'대상_노인', l:'노년', c:'#4C78A8'}, {k:'대상_저소득', l:'저소득', c:'#F0A04B'}, {k:'대상_장애인', l:'장애인', c:'#9E7BB5'}, {k:'대상_기타·미분류', l:'기타·미분류', c:'#E3DCCE', t:'#6F6A60'}], '대상');
+})();
+
+// ---- 7. 유형별 특성 분포(점·상자)
+(function(){
+  const panels = [
+    {f:'actual', t:'수급률(%)', fmt:v=>v.toFixed(0)}, {f:'ins', t:'지역가입자 평균 건강보험료(천원)', fmt:v=>v.toFixed(0)},
+    {f:'solo', t:'독거노인가구비율(%)', fmt:v=>v.toFixed(0)}, {f:'r75', t:'75세 이상 비율(%)', fmt:v=>v.toFixed(0)},
+  ];
+  const groups = [['A','A 도시형'],['B','B 농촌형'],['AB','A+B'],['none','해당 없음']];
+  const q = (a,p)=>{ const i=(a.length-1)*p, lo=Math.floor(i), hi=Math.ceil(i); return a[lo]+(a[hi]-a[lo])*(i-lo); };
+  const host = document.getElementById('boxes');
+  panels.forEach(P=>{
+    const W = 540, H = 260, m = {l:44, r:8, t:28, b:36};
+    const all = R.map(r=>r[P.f]).filter(v=>v!=null), lo = Math.min(...all), hi = Math.max(...all), pad = (hi-lo)*.05;
+    const Y = v => H-m.b-(v-(lo-pad))/((hi+pad)-(lo-pad))*(H-m.t-m.b);
+    const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':P.t});
+    s.appendChild(el('text',{x:6,y:14,'font-size':12,'font-weight':700,fill:'#22201C'},P.t));
+    for(let i=0;i<=4;i++){ const v = lo+(hi-lo)*i/4; s.appendChild(el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#EFE9DB'})); s.appendChild(el('text',{x:m.l-5,y:Y(v)+4,'font-size':12,'text-anchor':'end',fill:'#6F6A60'},P.fmt(v))); }
+    groups.forEach(([k,l],gi)=>{
+      const vals = R.filter(r=>r.tier===k && r[P.f]!=null).map(r=>({v:r[P.f], id:r.id, r})).sort((a,b)=>a.v-b.v);
+      const cx = m.l + (gi+.5)*(W-m.l-m.r)/groups.length, bw = 44; const arr = vals.map(o=>o.v);
+      if(arr.length){
+        const q1=q(arr,.25), md=q(arr,.5), q3=q(arr,.75), iq=q3-q1, wl=Math.min(...arr.filter(v=>v>=q1-1.5*iq)), wh=Math.max(...arr.filter(v=>v<=q3+1.5*iq));
+        s.appendChild(el('line',{x1:cx,x2:cx,y1:Y(wl),y2:Y(wh),stroke:'#8A8473'}));
+        s.appendChild(el('rect',{x:cx-bw/2,y:Y(q3),width:bw,height:Math.max(Y(q1)-Y(q3),1),fill:TCOL[k],'fill-opacity':.25,stroke:TCOL[k],'stroke-width':1.4}));
+        s.appendChild(el('line',{x1:cx-bw/2,x2:cx+bw/2,y1:Y(md),y2:Y(md),stroke:'#22201C','stroke-width':2.2}));
+      }
+      vals.forEach((o,i)=>{ const jx = ((i*37)%11-5)/5*(bw/2+4);
+        const c = el('circle',{cx:cx+jx,cy:Y(o.v),r:k==='none'?2.4:3.2,fill:TCOL[k],'fill-opacity':k==='none'?.45:.85,stroke:'#fff','stroke-width':.5,style:'cursor:pointer'});
+        c.addEventListener('mousemove', e=>{ tip.innerHTML = `<b>${short(o.r.sido)} ${o.r.name}</b><br>${P.t}: ${o.v.toFixed(1)}`; tip.style.left=Math.min(e.clientX+14, innerWidth-280)+'px'; tip.style.top=(e.clientY+14)+'px'; tip.style.opacity=1; });
+        c.addEventListener('mouseleave', ()=>tip.style.opacity=0); c.addEventListener('click', ()=>select(o.id)); s.appendChild(c); });
+      s.appendChild(el('text',{x:cx,y:H-16,'text-anchor':'middle','font-size':12,fill:'#4A463D'},l));
+      s.appendChild(el('text',{x:cx,y:H-4,'text-anchor':'middle','font-size':12,fill:'#8A8473'},`${vals.length}곳`));
+    });
+    const d = document.createElement('div'); d.appendChild(s); host.appendChild(d);
+  });
+})();
+
+// ---- 8. 민감도: 겹침 막대 + 이분산 점검
+(function(){
+  // (a) 기대 vs 실제 겹침
+  const S = D.std, W = 1100, rowH = 46, m = {l:380, r:70, t:24, b:10}, H = m.t + S.length*rowH + m.b;
+  const mx = Math.max(...S.flatMap(s=>[s['기대_겹침'], s['실제_겹침']])) * 1.15;
+  const s = el('svg', {viewBox:`0 0 ${W} ${H}`, role:'img', 'aria-label':'기대 겹침 대 실제 겹침'});
+  s.appendChild(el('rect',{x:m.l,y:3,width:10,height:10,fill:'#C9C3B4'})); s.appendChild(el('text',{x:m.l+14,y:12,'font-size':12,fill:'#6F6A60'},'기대 겹침(독립 가정)'));
+  s.appendChild(el('rect',{x:m.l+130,y:3,width:10,height:10,fill:'#C8442F'})); s.appendChild(el('text',{x:m.l+144,y:12,'font-size':12,fill:'#6F6A60'},'실제 겹침(★ 주 결과는 빨강, 민감도는 파랑)'));
+  S.forEach((r,i)=>{
+    const y = m.t + i*rowH, main = r['방식'].startsWith('[주 결과]');
+    if(main) s.appendChild(el('rect',{x:0,y:y-2,width:W,height:rowH-4,fill:'#FBEFD9',rx:6}));
+    const nm = r['방식'].replace(/^\[(주 결과|민감도|참고)\]\s*/,'').replace('수준 z 전체 상위 + 변화 인구 z 전체 상위','수준 z + 변화 인구 z').replace('수준 도농 내 상위 + 변화 인구 구간 내 하위','수준 도농 내 + 변화 인구 구간 내').replace('수준 기본 + 변화 인구 z 전체 상위','수준 기본 + 변화 인구 z');
+    s.appendChild(el('text',{x:m.l-8,y:y+14,'text-anchor':'end','font-size':12,'font-weight':main?700:500,fill:'#22201C'},(main?'★ 주 결과 · ':'')+nm.slice(0,34)));
+    s.appendChild(el('text',{x:m.l-8,y:y+28,'text-anchor':'end','font-size':12,fill:'#8A8473'},`p(더 적을 확률) ${r['p_이하'].toFixed(3)}`));
+    s.appendChild(el('rect',{x:m.l,y:y+3,width:r['기대_겹침']/mx*(W-m.l-m.r),height:14,fill:'#C9C3B4',rx:3}));
+    s.appendChild(el('text',{x:m.l+r['기대_겹침']/mx*(W-m.l-m.r)+5,y:y+14,'font-size':12,fill:'#4A463D'},r['기대_겹침'].toFixed(1)));
+    s.appendChild(el('rect',{x:m.l,y:y+20,width:r['실제_겹침']/mx*(W-m.l-m.r),height:14,fill:main?'#C8442F':'#6F8FB3',rx:3}));
+    s.appendChild(el('text',{x:m.l+r['실제_겹침']/mx*(W-m.l-m.r)+5,y:y+31,'font-size':12,'font-weight':700,fill:'#22201C'},r['실제_겹침']));
+  });
+  document.getElementById('sensA').appendChild(s);
+  // (b) 선정 방식별 도농 구성(수준 축, 변화 축)
+  const comp = (hostId, rows, lab, key) => {
+    const W2 = 540, rh = 36, m2 = {l:232, r:16, t:6, b:6}, H2 = m2.t + rows.length*rh + m2.b;
+    const s2 = el('svg', {viewBox:`0 0 ${W2} ${H2}`, role:'img', 'aria-label':'선정 방식별 구·시·군 구성'});
+    rows.forEach((r,i)=>{ const y = m2.t+i*rh; let x = m2.l; const tot = r['구']+r['시']+r['군']; const main = r[key].startsWith('[주 결과]');
+      s2.appendChild(el('text',{x:m2.l-8,y:y+rh/2+3,'text-anchor':'end','font-size':12,'font-weight':main?700:500,fill:'#22201C'},(main?'★ ':'')+r[key].replace(/^\[(주 결과|민감도|참고)\]\s*/,'').slice(0,20)));
+      [['구','#4C78A8'],['시','#6BA292'],['군','#E6A23C']].forEach(([k,c])=>{ const w = r[k]/tot*(W2-m2.l-m2.r); s2.appendChild(el('rect',{x,y:y+3,width:w,height:rh-10,fill:c})); if(w>22) s2.appendChild(el('text',{x:x+w/2,y:y+rh/2+2,'text-anchor':'middle','font-size':12,fill:'#fff','font-weight':600},r[k])); x+=w; }); });
+    const host = document.getElementById(hostId); host.appendChild(s2);
+    const lg = document.createElement('div'); lg.className='legend'; lg.innerHTML = [['구','#4C78A8'],['시','#6BA292'],['군','#E6A23C']].map(([k,c])=>`<span class="sw"><i style="background:${c}"></i>${k}</span>`).join(''); host.appendChild(lg);
+  };
+  comp('sensL', D.lvl, '수준', '수준축_선정방식'); comp('sensC', D.chgt, '변화', '변화축_선정방식');
+  // (c) 분산 막대: 도농별 격차 SD / 인구 구간별 변화 SD
+  const bars = (hostId, items, unit, colors) => {
+    const W3 = 540, rh = 32, m3 = {l:132, r:56, t:6, b:6}, H3 = m3.t + items.length*rh + m3.b, mx3 = Math.max(...items.map(i=>i.v))*1.1;
+    const s3 = el('svg', {viewBox:`0 0 ${W3} ${H3}`, role:'img'});
+    items.forEach((it,i)=>{ const y = m3.t+i*rh; s3.appendChild(el('text',{x:m3.l-6,y:y+16,'text-anchor':'end','font-size':12,fill:'#22201C'},it.l));
+      s3.appendChild(el('rect',{x:m3.l,y:y+4,width:it.v/mx3*(W3-m3.l-m3.r),height:rh-10,fill:colors[i%colors.length],rx:3})); s3.appendChild(el('text',{x:m3.l+it.v/mx3*(W3-m3.l-m3.r)+5,y:y+17,'font-size':12,fill:'#4A463D'},it.v.toFixed(2))); });
+    document.getElementById(hostId).appendChild(s3);
+  };
+  bars('sdKind', D.vtab.map(v=>({l:`${v['도농구분']} (${v['지역수']}곳)`, v:v['M1 격차 표준편차']})), '%p', ['#4C78A8','#6BA292','#E6A23C']);
+  bars('sdPop', D.ctab.map(c=>({l:c['65세 이상 인구 범위'], v:c['5년 상대 변화 표준편차']})), '%p', ['#8DA0CB']);
+  bars('meanPop', D.ctab.map(c=>({l:c['65세 이상 인구 범위'], v:Math.abs(c['5년 상대 변화 평균'])})), '%p', ['#D98C6B']);
+  const mpl = D.ctab.map(c=>`${c['5년 상대 변화 평균'].toFixed(1)}`).join(' / ');
+  document.getElementById('meanNote').textContent = `구간별 평균(Q1→Q4): ${mpl}%p (음수일수록 하락). 막대는 절댓값입니다.`;
+})();
+
+paint(); renderDetail(); renderTable();
+</script>
+</body>
+</html>
