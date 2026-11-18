@@ -48,6 +48,15 @@
   .card .sub{font-size:var(--fs-sm);color:var(--muted);margin:0 0 16px;max-width:76ch}
   .card h2+.ml,.card .ml{font-size:var(--fs-base)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  .two>*{min-width:0}
+  .two>.card{overflow-x:auto}
+  .two table{font-size:13px}
+  .two th,.two td{padding-left:8px;padding-right:8px}
+  .two td.l,.two th.l,.two th:first-child,.two td:first-child{white-space:normal;line-height:1.4}
+  #vtab,#lvl,#ctab,#chgt,#svtab,#svtest{overflow-x:auto}
+  #vtab table,#lvl table,#ctab table,#chgt table,#svtab table,#svtest table{font-size:13px}
+  #vtab th,#vtab td,#lvl th,#lvl td,#ctab th,#ctab td,#chgt th,#chgt td,#svtab th,#svtab td,#svtest th,#svtest td{padding-left:8px;padding-right:8px}
+  #svtab th{white-space:normal;line-height:1.3}
   .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:var(--gap);align-items:start;margin-top:48px}
   .hint{font-size:var(--fs-xs);color:var(--muted)}
   .ml{font-weight:700;margin:0 0 8px}
@@ -498,7 +507,7 @@ document.querySelectorAll('input[name=scope]').forEach(i=>i.onchange=renderTable
   document.getElementById('rep').innerHTML = ['유형 A 도시형(수준 격차)','유형 B 농촌형(하락 추세)','유형 A+B(둘 다)'].map(t=>`<h4 style="margin:10px 0 4px">${t}</h4>` + D.rep.filter(r=>r['유형']===t).map(r=>`<div class="rep">${r['프로필']}</div>`).join('')).join('');
   const S = D.svt, fl = ['신청_온라인','신청_방문','신청_정보없음','대상_노인','대상_저소득','대상_장애인','대상_노인또는저소득','대상_노인이면서저소득'];
   const lab = {신청_온라인:'온라인 신청 가능(인터넷·모바일·이메일)',신청_방문:'방문 신청',신청_정보없음:'신청방법 정보 없음',대상_노인:'노년 대상',대상_저소득:'저소득 대상',대상_장애인:'장애인 대상',대상_노인또는저소득:'노년 또는 저소득',대상_노인이면서저소득:'노년이면서 저소득'};
-  document.getElementById('svtab').innerHTML = `<h2>유형별 서비스 구성(지역별 비중의 평균, %)</h2><table><thead><tr><th class="l">항목</th>${S.map(s=>`<th>${s['유형'].replace(/\(.*\)/,'')}</th>`).join('')}</tr></thead><tbody>` +
+  document.getElementById('svtab').innerHTML = `<h2>유형별 서비스 구성(지역별 비중의 평균, %)</h2><p class="sub">유형별로 지역 비중을 평균한 값입니다.</p><table><thead><tr><th class="l">항목</th>${S.map(s=>`<th>${s['유형'].replace(/\(.*\)/,'')}</th>`).join('')}</tr></thead><tbody>` +
     `<tr class="nohover"><td class="l">지역 수</td>${S.map(s=>`<td>${s['지역수']}</td>`).join('')}</tr><tr class="nohover"><td class="l">지역당 서비스 수(중앙값)</td>${S.map(s=>`<td>${s['지역당_서비스_중앙값']}</td>`).join('')}</tr>` +
     fl.map(f=>`<tr class="nohover"><td class="l">${lab[f]}</td>${S.map(s=>`<td>${(s[f+'_비중(지역별 비중의 평균)']*100).toFixed(1)}</td>`).join('')}</tr>`).join('') + `</tbody></table><p class="hint" style="margin-top:8px">서비스는 신청방법·대상이 여러 개일 수 있어 합이 100%가 아닙니다. 신청방법·대상 정보가 비어 있는 서비스가 있습니다(신청방법 약 19%).</p>`;
   document.getElementById('svtest').innerHTML = `<table><thead><tr><th class="l">항목</th><th>A 중앙값</th><th>B 중앙값</th><th>p</th></tr></thead><tbody>` +
@@ -694,7 +703,7 @@ function drawTrendCard(){
   s.appendChild(el('text',{x:xr,y:14,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#4A463D'},'M1 순위(보정 후)'));
   const cls = h => (h['순위_M1']-h['순위_M0']>=30) ? 'down' : (h['순위_M1']<=20 ? 'stay' : 'mid');
   const col = {down:'#C8442F', stay:'#35689C', mid:'#B9B2A4'};
-  const spread = (key)=>{ const o = hi.map(h=>({h, y:Y(h[key])})).sort((a,b)=>a.y-b.y); for(let i=1;i<o.length;i++) if(o[i].y-o[i-1].y<13) o[i].y=o[i-1].y+13; return Object.fromEntries(o.map(x=>[x.h['시군구'], x.y])); };
+  const spread = (key)=>{ const o = hi.map(h=>({h, y:Y(h[key])})).sort((a,b)=>a.y-b.y); for(let i=1;i<o.length;i++) if(o[i].y-o[i-1].y<13) o[i].y=o[i-1].y+13; const lim=H-m.b-2; for(let i=o.length-1;i>=0;i--){ const mx=i===o.length-1?lim:o[i+1].y-13; if(o[i].y>mx) o[i].y=mx; } return Object.fromEntries(o.map(x=>[x.h['시군구'], x.y])); };
   const yl = spread('순위_M0'), yr = spread('순위_M1');
   [...hi].sort((a,b)=>(cls(a)==='mid'?0:1)-(cls(b)==='mid'?0:1)).forEach(h=>{
     const c = col[cls(h)], w = cls(h)==='mid'?1.2:2.8;
@@ -721,7 +730,6 @@ select = function(id){
   _select(id);
   MAPS.forEach(M=>{ const p = M.paths[id]; if(p){ p.classList.add('sel'); M.svg.appendChild(p); } });
   drawScatter(); drawTrendCard();
-  const inner = document.getElementById('trendInner'); if(inner && byId[id].ser) inner.appendChild(trendSvg(byId[id], 450, 280));
 };
 drawScatter(); drawTrendCard();
 
