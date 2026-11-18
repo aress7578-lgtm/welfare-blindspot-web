@@ -7,6 +7,7 @@
     "영유아양육": /영아|영유아|출산|신생아|자녀\s*양육|양육|만\s*\d+\s*세\s*(?:미만|이하)\s*(?:의\s*)?(?:자녀|아동)/
   };
   var RES_CHECK = /\d+\s*(?:년|개월|일|세)|계속|현재|이상|이내|전입/;
+  var AGE_DOWN_GROUPS = ["학생", "청소년"], AGE_DOWN_MIN = 30, CHILD_HH = ["한부모", "다자녀", "조손", "영유아양육"];
   var VERDICT = {possible: "조건상 해당될 가능성이 있음", check: "추가 확인이 필요함", unlikely: "입력 조건과 맞지 않을 가능성이 높음"};
   var DISCLAIMER = "조건을 비교한 참고 정보이며 최종 확인은 주민센터에서.";
 
@@ -50,6 +51,12 @@
       if (user.disability) add("장애", "ok", "장애인 요건, 입력과 맞음");
       else add("장애", "no", "장애인 요건, 입력과 다름");
     }
+    (s.target || []).forEach(function (t) {
+      var g = t[0];
+      var kid = user.household.some(function (k) { return CHILD_HH.indexOf(k) >= 0; });
+      if (AGE_DOWN_GROUPS.indexOf(g) >= 0 && user.age >= AGE_DOWN_MIN && !kid) add("대상 확인", "no", g + " 대상 서비스, 입력 나이 " + user.age + "세와 맞지 않을 가능성이 높음");
+      else add("대상 확인", "check", g + " 대상이 명시되어 입력 항목만으로 확인할 수 없음");
+    });
     if (s.needCheck) add("구조화", "check", "구조화 단계에서 해석이 갈려 확인필요로 표시된 서비스");
     var st = cr.map(function (c) { return c[1]; });
     if (st.indexOf("no") < 0 && st.indexOf("check") < 0 && !cr.some(function (c) { return c[1] === "ok" && ["나이", "소득", "가구형태", "장애"].indexOf(c[0]) >= 0; })) {
@@ -64,11 +71,13 @@
     var by = {}; svcs.forEach(function (s) { by[s.id] = s; });
     var rank = {possible: 0, check: 1, unlikely: 2};
     var res = svcs.map(function (s) { return matchService(user, s); });
+    function regRank(x) { if (x.scope === "지자체") return user.region === x.sido + " " + x.sgg ? 0 : 2; return 1; }
+    function okN(r) { return r.criteria.filter(function (c) { return c[1] === "ok" && c[0] !== "지역"; }).length; }
     res.sort(function (a, b) {
       if (rank[a.verdict] !== rank[b.verdict]) return rank[a.verdict] - rank[b.verdict];
-      var oa = a.criteria.filter(function (c) { return c[1] === "ok" && c[0] !== "지역"; }).length;
-      var ob = b.criteria.filter(function (c) { return c[1] === "ok" && c[0] !== "지역"; }).length;
-      if (oa !== ob) return ob - oa;
+      if (okN(a) !== okN(b)) return okN(b) - okN(a);
+      var ra = regRank(by[a.id]), rb = regRank(by[b.id]);
+      if (ra !== rb) return ra - rb;
       return by[a.id].name < by[b.id].name ? -1 : (by[a.id].name > by[b.id].name ? 1 : 0);
     });
     return res;
